@@ -48,15 +48,17 @@ bar after seeing a final result):
     uniform distribution -- give a transmission ratio of means
     inside [0.8, 1.25], i.e. no straight-vs-zigzag advantage.
 
-v0.1.1 adds the square-lattice test (same law, PHASE_PER_TURN =
-pi/2, claims (8)-(13) in the PREREG addendum): (8) square geometry,
-(9) square turn cost, (10) square visibility curve (minimum at
-dm = 2, return at dm = 4), (11) lattice comparison (square 2/4 vs
-honeycomb 3/6 -- the wrap moves with the lattice angle), (12)
-square decoherence on a straight + 1-turn pair (falls, then
-plateaus near 0.64 as the model predicts), (13) square null
-control. The square lattice is a geometry test only, not a
-microtubule claim.
+v0.1.2 adds the turn-cost (tau) sweep (same law, tau in {0.6, 0.8,
+0.95} on BOTH lattices, claims (14)-(18) in the PREREG addendum):
+(14) tau-sweep turn cost (slope = log(tau) for every tau, both
+lattices), (15) tau-sweep honeycomb visibility (minimum stays at
+dm = 3, depth deepens as tau rises), (16) tau-sweep square
+visibility (minimum stays at dm = 2, depth deepens as tau rises),
+(17) separation (position stays put while depth moves -- the two
+jobs of a turn separate), (18) decoherence spot-check at tau =
+0.95 on the square lattice (straight + 1-turn pair, falls then
+plateaus near 0.64). The tau sweep is a geometry test of the toy,
+not a microtubule claim.
 
 A claim that fails is recorded as FAIL, honestly, with its measured
 numbers. The test suite asserts the measurements are as computed and
@@ -109,22 +111,39 @@ BAR_SQ_PLATEAU = (0.55, 0.72)
 BAR_SQ_NULL_V = 0.15
 BAR_SQ_SHUFFLE_LO = 0.8
 BAR_SQ_SHUFFLE_HI = 1.25
+# v0.1.2 tau-sweep bars (PREREG.md addendum, frozen before the run).
+TAUS = (0.6, 0.8, 0.95)
+BAR_TAU_SLOPE_TOL = 0.05
+BAR_TAU_R2 = 0.90
+# V_min bands per tau (analytic values: honeycomb 0.3654 / 0.1658 /
+# 0.0385; square 0.2500 / 0.1111 / 0.0256), keyed by tau.
+BAR_TAU_HC_VMIN = {0.6: (0.22, 0.50), 0.8: (0.08, 0.28), 0.95: (0.00, 0.15)}
+BAR_TAU_SQ_VMIN = {0.6: (0.12, 0.40), 0.8: (0.03, 0.22), 0.95: (0.00, 0.12)}
+BAR_TAU_HC_GAP1 = 0.10   # V_min(0.6) - V_min(0.8), analytic 0.1996
+BAR_TAU_HC_GAP2 = 0.05   # V_min(0.8) - V_min(0.95), analytic 0.1274
+BAR_TAU_SQ_GAP1 = 0.05   # V_min(0.6) - V_min(0.8), analytic 0.1389
+BAR_TAU_SQ_GAP2 = 0.03   # V_min(0.8) - V_min(0.95), analytic 0.0855
+BAR_TAU_RETURN_TOL = 1e-6
+BAR_TAU_DECOH_V05 = 0.68
+BAR_TAU_DECOH_DROP = 0.03
+BAR_TAU_PLATEAU = (0.55, 0.72)
 
 
 def _mean_transmission(path, seeds=FROZEN_SEEDS, extra_turns: int = 0,
-                       lattice=None) -> float:
+                       lattice=None, tau: float = sp.TAU_TURN) -> float:
     """Mean transmission over the frozen seeds (one disorder draw per
     barrier link per seed)."""
     ts = [sp.transmission(path, HEIGHT, WIDTH, rng=random.Random(s),
-                          extra_turns=extra_turns, lattice=lattice)
+                          extra_turns=extra_turns, lattice=lattice, tau=tau)
           for s in seeds]
     return float(sum(ts) / len(ts))
 
 
-def _mean_visibility(paths, seeds=FROZEN_SEEDS, lattice=None) -> dict:
+def _mean_visibility(paths, seeds=FROZEN_SEEDS, lattice=None,
+                     tau: float = sp.TAU_TURN) -> dict:
     """Mean visibility over the frozen seeds, with the per-seed range."""
     vs = [sp.superpose(paths, HEIGHT, WIDTH, rng=random.Random(s),
-                       lattice=lattice)["visibility"]
+                       lattice=lattice, tau=tau)["visibility"]
           for s in seeds]
     return {"mean": float(sum(vs) / len(vs)), "min": min(vs), "max": max(vs),
             "per_seed": vs}
@@ -170,30 +189,34 @@ def claim_geometry() -> dict:
             "checks": checks, "perimeters": per}
 
 
-def claim_turn_cost(seeds=FROZEN_SEEDS) -> dict:
+def claim_turn_cost(seeds=FROZEN_SEEDS, tau: float = sp.TAU_TURN) -> dict:
     """(2) Log transmission is linear in the number of 60-degree turns,
-    slope = log(0.8)."""
+    slope = log(tau). At the default tau = 0.8 this is the v0.1.0
+    claim; v0.1.2 calls it with tau in {0.6, 0.8, 0.95}."""
     turns = list(range(0, STEPS))
     log_t = []
     for m in turns:
         path = hc.path_with_turns(STEPS, m)
-        ts = [sp.transmission(path, HEIGHT, WIDTH, rng=random.Random(s))
+        ts = [sp.transmission(path, HEIGHT, WIDTH, rng=random.Random(s),
+                              tau=tau)
               for s in seeds]
         log_t.append(sum(math.log(max(t, 1e-300)) for t in ts) / len(ts))
     slope, _, r2 = _linfit(turns, log_t)
-    expected = math.log(sp.TAU_TURN)
+    expected = math.log(tau)
     verdict = ("PASS" if abs(slope - expected) <= BAR_TURN_SLOPE_TOL
                and r2 >= BAR_TURN_R2 else "FAIL")
     return {"id": "(2)", "name": "turn-cost", "verdict": verdict,
             "slope": slope, "expected_slope": expected, "r2": r2,
             "log_t": log_t, "bar_slope_tol": BAR_TURN_SLOPE_TOL,
-            "bar_r2": BAR_TURN_R2}
+            "bar_r2": BAR_TURN_R2, "tau": tau}
 
 
-def _visibility_curve(seeds=FROZEN_SEEDS) -> list[float]:
+def _visibility_curve(seeds=FROZEN_SEEDS,
+                      tau: float = sp.TAU_TURN) -> list[float]:
     """Mean V of straight + path_with_turns(m), m = 0..5."""
     straight = hc.straight_path((1, 0), STEPS)
-    return [_mean_visibility([straight, hc.path_with_turns(STEPS, m)], seeds)["mean"]
+    return [_mean_visibility([straight, hc.path_with_turns(STEPS, m)], seeds,
+                             tau=tau)["mean"]
             for m in range(STEPS)]
 
 
@@ -372,32 +395,36 @@ def claim_square_geometry() -> dict:
             "perimeter_hexagon": per_hex}
 
 
-def claim_square_turn_cost(seeds=FROZEN_SEEDS) -> dict:
+def claim_square_turn_cost(seeds=FROZEN_SEEDS,
+                           tau: float = sp.TAU_TURN) -> dict:
     """(9) Log transmission is linear in the number of 90-degree turns,
-    slope = log(0.8). Same law as claim (2); only the lattice changed."""
+    slope = log(tau). Same law as claim (2); only the lattice changed.
+    At the default tau = 0.8 this is the v0.1.1 claim; v0.1.2 calls
+    it with tau in {0.6, 0.8, 0.95}."""
     turns = list(range(0, STEPS))
     log_t = []
     for m in turns:
         path = sq.path_with_turns(STEPS, m)
         ts = [sp.transmission(path, HEIGHT, WIDTH, rng=random.Random(s),
-                              lattice=sq) for s in seeds]
+                              lattice=sq, tau=tau) for s in seeds]
         log_t.append(sum(math.log(max(t, 1e-300)) for t in ts) / len(ts))
     slope, _, r2 = _linfit(turns, log_t)
-    expected = math.log(sp.TAU_TURN)
+    expected = math.log(tau)
     verdict = ("PASS" if abs(slope - expected) <= BAR_SQ_TURN_SLOPE_TOL
                and r2 >= BAR_SQ_TURN_R2 else "FAIL")
     return {"id": "(9)", "name": "square-turn-cost", "verdict": verdict,
             "slope": slope, "expected_slope": expected, "r2": r2,
             "log_t": log_t, "bar_slope_tol": BAR_SQ_TURN_SLOPE_TOL,
-            "bar_r2": BAR_SQ_TURN_R2}
+            "bar_r2": BAR_SQ_TURN_R2, "tau": tau}
 
 
-def _square_visibility_curve(seeds=FROZEN_SEEDS) -> list[float]:
+def _square_visibility_curve(seeds=FROZEN_SEEDS,
+                             tau: float = sp.TAU_TURN) -> list[float]:
     """Mean V of straight + path_with_turns(m) on the square lattice,
     m = 0..4."""
     straight = sq.straight_path((1, 0), STEPS)
     return [_mean_visibility([straight, sq.path_with_turns(STEPS, m)],
-                             seeds, lattice=sq)["mean"]
+                             seeds, lattice=sq, tau=tau)["mean"]
             for m in range(5)]
 
 
@@ -521,6 +548,179 @@ def claim_square_null(seeds=FROZEN_SEEDS) -> dict:
             "n_null_paths": NULL_PATHS, "n_null_draws": NULL_DRAWS}
 
 
+def _honeycomb_return_dm6(seeds=FROZEN_SEEDS,
+                          tau: float = sp.TAU_TURN) -> float:
+    """Mean V of the honeycomb return: 7-step straight + 6-turn path
+    (phase difference 2pi, so V = 1 regardless of magnitudes)."""
+    return _mean_visibility(
+        [hc.straight_path((1, 0), STEPS + 1),
+         hc.path_with_turns(STEPS + 1, STEPS)], seeds, tau=tau)["mean"]
+
+
+def claim_tau_turn_cost(seeds=FROZEN_SEEDS) -> dict:
+    """(14) Tau-sweep turn cost: log transmission is linear in turns
+    with slope = log(tau), for every tau in {0.6, 0.8, 0.95} on
+    BOTH lattices. Bars: |slope - log(tau)| <= 0.05, R^2 >= 0.90
+    for each of the 6 fits."""
+    rows = {}
+    ok = True
+    for lattice_name, lattice in (("honeycomb", hc), ("square", sq)):
+        for tau in TAUS:
+            if lattice_name == "honeycomb":
+                r = claim_turn_cost(seeds, tau=tau)
+            else:
+                r = claim_square_turn_cost(seeds, tau=tau)
+            rows[(lattice_name, tau)] = r
+            if r["verdict"] != "PASS":
+                ok = False
+    return {"id": "(14)", "name": "tau-turn-cost", "verdict": "PASS" if ok else "FAIL",
+            "taus": list(TAUS), "fits": rows,
+            "bar_slope_tol": BAR_TAU_SLOPE_TOL, "bar_r2": BAR_TAU_R2}
+
+
+def _tau_curves(seeds=FROZEN_SEEDS) -> dict:
+    """Visibility curves per tau on both lattices, with argmins,
+    V_min values and returns. Honeycomb: dm 0..5 on 6-step paths,
+    return at dm = 6 on 7-step paths. Square: dm 0..4, return at
+    dm = 4 (in the curve)."""
+    out = {}
+    for tau in TAUS:
+        hc_curve = _visibility_curve(seeds, tau=tau)
+        sq_curve = _square_visibility_curve(seeds, tau=tau)
+        out[tau] = {
+            "honeycomb_curve": hc_curve,
+            "honeycomb_argmin": min(range(len(hc_curve)),
+                                    key=lambda i: hc_curve[i]),
+            "honeycomb_vmin": min(hc_curve),
+            "honeycomb_return": _honeycomb_return_dm6(seeds, tau=tau),
+            "square_curve": sq_curve,
+            "square_argmin": min(range(len(sq_curve)),
+                                 key=lambda i: sq_curve[i]),
+            "square_vmin": min(sq_curve),
+            "square_return": sq_curve[4],
+        }
+    return out
+
+
+def claim_tau_honeycomb_visibility(seeds=FROZEN_SEEDS) -> dict:
+    """(15) Tau-sweep honeycomb visibility: the minimum stays at
+    dm = 3 for every tau (position set by phase), while its depth
+    falls as tau rises toward 1. Bars: argmin = 3 each tau; V_min
+    in the per-tau bands; ordering gaps V_min(0.6) - V_min(0.8)
+    >= 0.10 and V_min(0.8) - V_min(0.95) >= 0.05; return
+    |V(dm = 6) - 1| <= 1e-6 each tau."""
+    curves = _tau_curves(seeds)
+    vmins = {tau: curves[tau]["honeycomb_vmin"] for tau in TAUS}
+    argmins_ok = all(curves[tau]["honeycomb_argmin"] == 3 for tau in TAUS)
+    bands_ok = all(BAR_TAU_HC_VMIN[tau][0] <= vmins[tau] <= BAR_TAU_HC_VMIN[tau][1]
+                   for tau in TAUS)
+    gap1 = vmins[0.6] - vmins[0.8]
+    gap2 = vmins[0.8] - vmins[0.95]
+    gaps_ok = gap1 >= BAR_TAU_HC_GAP1 and gap2 >= BAR_TAU_HC_GAP2
+    returns_ok = all(abs(curves[tau]["honeycomb_return"] - 1.0)
+                     <= BAR_TAU_RETURN_TOL for tau in TAUS)
+    verdict = ("PASS" if argmins_ok and bands_ok and gaps_ok and returns_ok
+               else "FAIL")
+    return {"id": "(15)", "name": "tau-honeycomb-visibility", "verdict": verdict,
+            "curves": curves, "v_mins": vmins,
+            "argmins": {tau: curves[tau]["honeycomb_argmin"] for tau in TAUS},
+            "returns": {tau: curves[tau]["honeycomb_return"] for tau in TAUS},
+            "gap_06_08": gap1, "gap_08_095": gap2,
+            "bar_vmin_bands": BAR_TAU_HC_VMIN,
+            "bar_gap1": BAR_TAU_HC_GAP1, "bar_gap2": BAR_TAU_HC_GAP2,
+            "bar_return_tol": BAR_TAU_RETURN_TOL}
+
+
+def claim_tau_square_visibility(seeds=FROZEN_SEEDS) -> dict:
+    """(16) Tau-sweep square visibility: the minimum stays at dm = 2
+    for every tau, while its depth falls as tau rises toward 1.
+    Bars: argmin = 2 each tau; V_min in the per-tau bands;
+    ordering gaps V_min(0.6) - V_min(0.8) >= 0.05 and
+    V_min(0.8) - V_min(0.95) >= 0.03; return |V(dm = 4) - 1|
+    <= 1e-6 each tau."""
+    curves = _tau_curves(seeds)
+    vmins = {tau: curves[tau]["square_vmin"] for tau in TAUS}
+    argmins_ok = all(curves[tau]["square_argmin"] == 2 for tau in TAUS)
+    bands_ok = all(BAR_TAU_SQ_VMIN[tau][0] <= vmins[tau] <= BAR_TAU_SQ_VMIN[tau][1]
+                   for tau in TAUS)
+    gap1 = vmins[0.6] - vmins[0.8]
+    gap2 = vmins[0.8] - vmins[0.95]
+    gaps_ok = gap1 >= BAR_TAU_SQ_GAP1 and gap2 >= BAR_TAU_SQ_GAP2
+    returns_ok = all(abs(curves[tau]["square_return"] - 1.0)
+                     <= BAR_TAU_RETURN_TOL for tau in TAUS)
+    verdict = ("PASS" if argmins_ok and bands_ok and gaps_ok and returns_ok
+               else "FAIL")
+    return {"id": "(16)", "name": "tau-square-visibility", "verdict": verdict,
+            "curves": curves, "v_mins": vmins,
+            "argmins": {tau: curves[tau]["square_argmin"] for tau in TAUS},
+            "returns": {tau: curves[tau]["square_return"] for tau in TAUS},
+            "gap_06_08": gap1, "gap_08_095": gap2,
+            "bar_vmin_bands": BAR_TAU_SQ_VMIN,
+            "bar_gap1": BAR_TAU_SQ_GAP1, "bar_gap2": BAR_TAU_SQ_GAP2,
+            "bar_return_tol": BAR_TAU_RETURN_TOL}
+
+
+def claim_tau_separation(seeds=FROZEN_SEEDS) -> dict:
+    """(17) Separation: the two jobs of a turn separate -- position is
+    set by phase (lattice angle), depth by tau (magnitude). Bars:
+    argmin honeycomb = 3 and argmin square = 2 at every tau, AND
+    the V_min ordering holds on both lattices (same gap bars as
+    claims 15 and 16). This claim COMBINES the numbers of claims
+    (15) and (16); it is not an independent measurement, stated as
+    such (like claim 11, which combines the two curves)."""
+    hc_r = claim_tau_honeycomb_visibility(seeds)
+    sq_r = claim_tau_square_visibility(seeds)
+    position_ok = (all(a == 3 for a in hc_r["argmins"].values())
+                   and all(a == 2 for a in sq_r["argmins"].values()))
+    depth_ok = (hc_r["gap_06_08"] >= BAR_TAU_HC_GAP1
+                and hc_r["gap_08_095"] >= BAR_TAU_HC_GAP2
+                and sq_r["gap_06_08"] >= BAR_TAU_SQ_GAP1
+                and sq_r["gap_08_095"] >= BAR_TAU_SQ_GAP2)
+    verdict = "PASS" if position_ok and depth_ok else "FAIL"
+    return {"id": "(17)", "name": "tau-separation", "verdict": verdict,
+            "position_ok": position_ok, "depth_ok": depth_ok,
+            "honeycomb_argmins": hc_r["argmins"],
+            "square_argmins": sq_r["argmins"],
+            "honeycomb_v_mins": hc_r["v_mins"],
+            "square_v_mins": sq_r["v_mins"],
+            "combination_of": ["(15)", "(16)"]}
+
+
+def _square_decoherence_pair_tau(tau: float) -> list[complex]:
+    """The claim (18) pair: square straight + 1-turn path at `tau`."""
+    return [sp.amplitude(sq.straight_path((1, 0), STEPS), HEIGHT, WIDTH,
+                         lattice=sq, tau=tau),
+            sp.amplitude(sq.path_with_turns(STEPS, 1), HEIGHT, WIDTH,
+                         lattice=sq, tau=tau)]
+
+
+def claim_tau_decoherence(seeds=FROZEN_SEEDS) -> dict:
+    """(18) Decoherence spot-check at tau = 0.95 (square): mean V of a
+    straight + 1-turn pair falls from its point estimate as
+    phase-noise sigma grows, then plateaus near 0.64 (the model
+    predicts a plateau, not a fall to zero -- see PREREG addendum).
+    Bars (drop-based, as claim 12, NOT strict monotonicity):
+    V(0.5) <= 0.68, V(0.5) at least 0.03 below V(0), V(0.3) below
+    V(0), V(1.0) in [0.55, 0.72]."""
+    pair = _square_decoherence_pair_tau(0.95)
+    sweep = _decoherence_means(SIGMAS, seeds, amplitudes=pair)
+    means = sweep["mean_v"]
+    v0 = means[0]
+    v03 = means[list(SIGMAS).index(0.3)]
+    v05 = means[list(SIGMAS).index(0.5)]
+    v10 = means[list(SIGMAS).index(1.0)]
+    verdict = ("PASS" if v05 <= BAR_TAU_DECOH_V05
+               and v05 <= v0 - BAR_TAU_DECOH_DROP
+               and v03 < v0
+               and BAR_TAU_PLATEAU[0] <= v10 <= BAR_TAU_PLATEAU[1]
+               else "FAIL")
+    return {"id": "(18)", "name": "tau-decoherence", "verdict": verdict,
+            "sweep": sweep, "tau": 0.95, "v_sigma_0": v0,
+            "v_sigma_0.5": v05, "v_sigma_1.0": v10,
+            "bar_v05": BAR_TAU_DECOH_V05, "bar_drop": BAR_TAU_DECOH_DROP,
+            "bar_plateau": BAR_TAU_PLATEAU}
+
+
 def evaluate_all(seeds=FROZEN_SEEDS) -> list[dict]:
     """Run every claim on the given seeds. Bars are frozen; verdicts
     are measured."""
@@ -538,18 +738,27 @@ def evaluate_all(seeds=FROZEN_SEEDS) -> list[dict]:
         claim_lattice_comparison(seeds),
         claim_square_decoherence(seeds),
         claim_square_null(seeds),
+        claim_tau_turn_cost(seeds),
+        claim_tau_honeycomb_visibility(seeds),
+        claim_tau_square_visibility(seeds),
+        claim_tau_separation(seeds),
+        claim_tau_decoherence(seeds),
     ]
 
 
 def repeat_headline(seeds=SECOND_SEEDS) -> dict:
     """Repeat the headline sweeps (claims 3 and 4, and square claims
     10 and 12) on a second seed set, for mean and spread against the
-    frozen-seed run."""
+    frozen-seed run. v0.1.2 also repeats the tau curves (claims 15
+    and 16) and the tau decoherence spot check (claim 18)."""
     return {"seeds": list(seeds),
             "visibility": claim_visibility(seeds),
             "decoherence": claim_decoherence(seeds),
             "square_visibility": claim_square_visibility(seeds),
-            "square_decoherence": claim_square_decoherence(seeds)}
+            "square_decoherence": claim_square_decoherence(seeds),
+            "tau_honeycomb_visibility": claim_tau_honeycomb_visibility(seeds),
+            "tau_square_visibility": claim_tau_square_visibility(seeds),
+            "tau_decoherence": claim_tau_decoherence(seeds)}
 
 
 def report(results: list[dict], repeat: dict | None = None) -> str:
@@ -647,6 +856,48 @@ def report(results: list[dict], repeat: dict | None = None) -> str:
                          f"shuffled square turn-count ratio of means = "
                          f"{r['shuffled_ratio']:.4f} "
                          f"(bar [{r['bar_shuffle'][0]}, {r['bar_shuffle'][1]}])")
+        elif r["id"] == "(14)":
+            fits = "; ".join(
+                f"{lat} tau={tau}: slope {f['slope']:.4f} (expected {f['expected_slope']:.4f}), R^2 = {f['r2']:.4f}"
+                for (lat, tau), f in sorted(r["fits"].items(),
+                                            key=lambda kv: (kv[0][0], kv[0][1])))
+            lines.append(f"(14) tau-turn-cost: {r['verdict']} -- " + fits
+                         + f" (bars |slope - log(tau)| <= {r['bar_slope_tol']}, R^2 >= {r['bar_r2']})")
+        elif r["id"] == "(15)":
+            curves = "; ".join(
+                f"tau={tau}: curve "
+                + ", ".join(f"{v:.3f}" for v in r["curves"][tau]["honeycomb_curve"])
+                + f", argmin={r['argmins'][tau]}, V_min={r['v_mins'][tau]:.4f}, return={r['returns'][tau]:.4f}"
+                for tau in sorted(r["curves"]))
+            lines.append(f"(15) tau-honeycomb-visibility: {r['verdict']} -- " + curves
+                         + f"; gaps V_min(0.6)-V_min(0.8)={r['gap_06_08']:.4f} (bar >= {r['bar_gap1']}), "
+                         f"V_min(0.8)-V_min(0.95)={r['gap_08_095']:.4f} (bar >= {r['bar_gap2']}); "
+                         f"return |V-1| <= {r['bar_return_tol']:.0e}")
+        elif r["id"] == "(16)":
+            curves = "; ".join(
+                f"tau={tau}: curve "
+                + ", ".join(f"{v:.3f}" for v in r["curves"][tau]["square_curve"])
+                + f", argmin={r['argmins'][tau]}, V_min={r['v_mins'][tau]:.4f}, return={r['returns'][tau]:.4f}"
+                for tau in sorted(r["curves"]))
+            lines.append(f"(16) tau-square-visibility: {r['verdict']} -- " + curves
+                         + f"; gaps V_min(0.6)-V_min(0.8)={r['gap_06_08']:.4f} (bar >= {r['bar_gap1']}), "
+                         f"V_min(0.8)-V_min(0.95)={r['gap_08_095']:.4f} (bar >= {r['bar_gap2']}); "
+                         f"return |V-1| <= {r['bar_return_tol']:.0e}")
+        elif r["id"] == "(17)":
+            lines.append(f"(17) tau-separation: {r['verdict']} -- position stays put: "
+                         f"honeycomb argmins {r['honeycomb_argmins']}, square argmins {r['square_argmins']}; "
+                         f"depth moves: honeycomb V_min "
+                         + ", ".join(f"{tau}:{v:.4f}" for tau, v in sorted(r["honeycomb_v_mins"].items()))
+                         + ", square V_min "
+                         + ", ".join(f"{tau}:{v:.4f}" for tau, v in sorted(r["square_v_mins"].items()))
+                         + f" (combination of claims {', '.join(r['combination_of'])}, not independent)")
+        elif r["id"] == "(18)":
+            lines.append(f"(18) tau-decoherence (square, tau={r['tau']}): {r['verdict']} -- mean V by sigma: "
+                         + ", ".join(f"{s}:{v:.3f}" for s, v in
+                                     zip(r["sweep"]["sigmas"], r["sweep"]["mean_v"]))
+                         + f"; V(0.5) = {r['v_sigma_0.5']:.4f} (bar <= {r['bar_v05']}, "
+                         f"drop from V(0) = {r['v_sigma_0'] - r['v_sigma_0.5']:.4f}, bar >= {r['bar_drop']}); "
+                         f"V(1.0) = {r['v_sigma_1.0']:.4f} (plateau band {r['bar_plateau']})")
     n_pass = sum(1 for r in results if r["verdict"] == "PASS")
     lines.append("")
     if repeat is not None:
@@ -667,6 +918,20 @@ def report(results: list[dict], repeat: dict | None = None) -> str:
         lines.append(f"  square-decoherence: {rsd['verdict']} -- mean V by sigma: "
                      + ", ".join(f"{s}:{v:.3f}" for s, v in
                                  zip(rsd["sweep"]["sigmas"], rsd["sweep"]["mean_v"])))
+        rth = repeat["tau_honeycomb_visibility"]
+        rts = repeat["tau_square_visibility"]
+        rtd = repeat["tau_decoherence"]
+        lines.append(f"  tau-honeycomb-visibility: {rth['verdict']} -- V_min per tau: "
+                     + ", ".join(f"{tau}:{v:.4f}" for tau, v in
+                                 sorted(rth["v_mins"].items()))
+                     + f"; argmins {rth['argmins']}")
+        lines.append(f"  tau-square-visibility: {rts['verdict']} -- V_min per tau: "
+                     + ", ".join(f"{tau}:{v:.4f}" for tau, v in
+                                 sorted(rts["v_mins"].items()))
+                     + f"; argmins {rts['argmins']}")
+        lines.append(f"  tau-decoherence: {rtd['verdict']} -- mean V by sigma: "
+                     + ", ".join(f"{s}:{v:.3f}" for s, v in
+                                 zip(rtd["sweep"]["sigmas"], rtd["sweep"]["mean_v"])))
         lines.append("")
     lines.append(f"{n_pass}/{len(results)} claims pass. Classical wave toy. "
                  "No claim about consciousness, Orch OR, or coherence in a "

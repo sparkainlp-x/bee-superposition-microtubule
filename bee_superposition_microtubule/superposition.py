@@ -11,7 +11,12 @@ The per-link law is reused exactly from bee-geometry-tunneling
 v0.1.0 (which reused it from the earlier membrane work): each barrier
 link contributes one factor (1 - h), a 60-degree turn costs a factor
 tau = 0.8, and a small per-link disorder multiplies each link by
-(1 + eps), eps ~ N(0, 0.05), drawn per frozen seed. Transmission of
+(1 + eps), eps ~ N(0, 0.05), drawn per frozen seed. Since v0.1.2 tau
+is a parameter of transmission/amplitude/superpose (default 0.8, so
+every earlier call reproduces its old result exactly); the v0.1.2
+tau sweep (tau in {0.6, 0.8, 0.95} on both lattices) separates the
+two jobs of a turn -- cutting transmission (magnitude, set by tau)
+from rotating the phase (set by the turn angle). Transmission of
 a path (a probability, 0 <= T <= 1):
 
     T = tau^m * (1 - h)^w * prod(1 + eps_i),
@@ -72,7 +77,8 @@ PHASE_PER_TURN = hc.PHASE_PER_TURN  # geometric phase per honeycomb turn (design
 
 def transmission(path: list[tuple[int, int]], height: float,
                  width: int, rng: random.Random | None = None,
-                 extra_turns: int = 0, lattice=None) -> float:
+                 extra_turns: int = 0, lattice=None,
+                 tau: float = TAU_TURN) -> float:
     """Tunneling probability of a path through a barrier of `width` links
     at height `height`. See module docstring for the rule. `rng` is a
     stdlib random.Random (None = no disorder, eps = 0). `extra_turns`
@@ -80,16 +86,21 @@ def transmission(path: list[tuple[int, int]], height: float,
     `lattice` is the lattice module the path lives on (honeycomb by
     default; square for the v0.1.1 geometry test): it supplies
     `turn_count` and `barrier_links`. The law itself is the same on
-    every lattice -- only the turn count differs."""
+    every lattice -- only the turn count differs. `tau` is the
+    transmission factor per turn (v0.1.2: a parameter, defaulting to
+    TAU_TURN = 0.8, so every earlier call reproduces its old result
+    exactly). tau must be in (0, 1]."""
     if lattice is None:
         lattice = hc
     if not 0.0 <= height <= 1.0:
         raise ValueError("height must be in [0, 1]")
     if extra_turns < 0:
         raise ValueError("extra_turns must be >= 0")
+    if not 0.0 < tau <= 1.0:
+        raise ValueError("tau must be in (0, 1]")
     links = lattice.barrier_links(path, width)
     m = lattice.turn_count(path) + extra_turns
-    t = float(TAU_TURN) ** m
+    t = float(tau) ** m
     for _ in links:
         eps = float(rng.gauss(0.0, DISORDER_SIGMA)) if rng is not None else 0.0
         t *= (1.0 - height) * (1.0 + eps)
@@ -107,10 +118,12 @@ def geometric_phase(path: list[tuple[int, int]], extra_turns: int = 0,
 
 def amplitude(path: list[tuple[int, int]], height: float, width: int,
               rng: random.Random | None = None,
-              extra_turns: int = 0, lattice=None) -> complex:
-    """Complex amplitude of a path: sqrt(T) * exp(i * phi)."""
+              extra_turns: int = 0, lattice=None,
+              tau: float = TAU_TURN) -> complex:
+    """Complex amplitude of a path: sqrt(T) * exp(i * phi). `tau` is
+    the transmission factor per turn (v0.1.2 parameter, default 0.8)."""
     t = transmission(path, height, width, rng=rng, extra_turns=extra_turns,
-                     lattice=lattice)
+                     lattice=lattice, tau=tau)
     phi = geometric_phase(path, extra_turns=extra_turns, lattice=lattice)
     return math.sqrt(t) * cmath.exp(1j * phi)
 
@@ -132,21 +145,22 @@ def visibility(amplitudes: list[complex]) -> float:
 def superpose(paths: list[list[tuple[int, int]]], height: float,
               width: int, rng: random.Random | None = None,
               extra_turns: list[int] | None = None,
-              lattice=None) -> dict:
+              lattice=None, tau: float = TAU_TURN) -> dict:
     """Superpose a list of paths: their complex amplitudes, the total
     amplitude, the total transmitted intensity |sum(A)|^2, and V.
 
     One rng is shared across the paths in order, so a seeded run is
     reproducible. `extra_turns` is a per-path list (default all 0).
     `lattice` is the lattice module the paths live on (honeycomb by
-    default; square for the v0.1.1 geometry test).
+    default; square for the v0.1.1 geometry test). `tau` is the
+    transmission factor per turn (v0.1.2 parameter, default 0.8).
     """
     if extra_turns is None:
         extra_turns = [0] * len(paths)
     if len(extra_turns) != len(paths):
         raise ValueError("extra_turns must match the number of paths")
     amps = [amplitude(p, height, width, rng=rng, extra_turns=e,
-                      lattice=lattice)
+                      lattice=lattice, tau=tau)
             for p, e in zip(paths, extra_turns)]
     total = sum(amps)
     return {"amplitudes": amps, "total": total,

@@ -19,6 +19,13 @@ moves with the lattice angle, the wrap is geometry, not a
 honeycomb artefact. It moved: minimum at dm = 2 and return at
 dm = 4 on the square, vs 3 and 6 on the honeycomb.
 
+v0.1.2 sweeps the turn cost tau in {0.6, 0.8, 0.95} on BOTH
+lattices, separating the two jobs of a turn: the visibility
+minimum STAYS PUT (dm = 3 honeycomb, dm = 2 square, at every tau)
+while its DEPTH MOVES with tau (honeycomb V_min 0.363 / 0.164 /
+0.045, square V_min 0.248 / 0.109 / 0.041). Position is set by
+phase (the turn angle); depth is set by tau (the magnitude).
+
 ## The model
 
 A path is a sequence of honeycomb cells, each step crossing one
@@ -134,6 +141,39 @@ passing).
 - Square visibility: **PASS** — curve 1.000, 0.711, 0.149, 0.722, 1.000; V(dm = 2) = 0.1494 (frozen-seed 0.1093, spread 0.0401 — V(2) is a near-cancellation, so disorder moves it more than the other curve points; the verdict is unchanged).
 - Square decoherence: **PASS** — mean V = 0.708, 0.699, 0.654, 0.649, 0.641 (frozen-seed V(0.5) 0.6481, spread 0.0004).
 
+## Measured claims (v0.1.2) — the turn-cost (tau) sweep
+
+Bars frozen in the PREREG.md addendum before the final run (pilot
+seed 99). Same frozen seeds {42, 7, 1234, 2026, 2718}, same
+settings h = 0.5, w = 6, path length 6 steps (7 steps only for the
+honeycomb return at dm = 6, as in claim 11). 94/94 tests pass.
+**18/18 claims pass** (claims 1–13 above unchanged and still
+passing, reproduced exactly at the default tau = 0.8).
+
+| Claim | Result |
+|---|---|
+| (14) Tau-sweep turn cost: slope = log(tau) for tau in {0.6, 0.8, 0.95}, both lattices | **PASS** — all 6 fits exact: honeycomb slopes −0.5108, −0.2231, −0.0513; square slopes −0.5108, −0.2231, −0.0513 (expected log(tau) each; R² = 1.0000; bars: \|slope − log(tau)\| ≤ 0.05, R² ≥ 0.90). Exact because the disorder factor is the same for every turn count and cancels in the fit |
+| (15) Tau-sweep honeycomb visibility: minimum stays at dm = 3, depth deepens as tau rises | **PASS** — curves dm 0..5: tau = 0.6: 1.000, 0.869, 0.545, 0.363, 0.644, 0.911; tau = 0.8: 1.000, 0.867, 0.510, 0.164, 0.535, 0.877; tau = 0.95: 1.000, 0.866, 0.502, 0.045, 0.503, 0.867. Argmin = 3 at every tau; V_min = 0.3633 / 0.1639 / 0.0453 (analytic no-disorder 0.3654 / 0.1658 / 0.0385; bands [0.22, 0.50] / [0.08, 0.28] / [0.00, 0.15]); gaps 0.1994 (bar ≥ 0.10, distance 0.0994) and 0.1185 (bar ≥ 0.05, distance 0.0685); return V(dm = 6) = 1.0000 at every tau (bar \|V − 1\| ≤ 1e-6) |
+| (16) Tau-sweep square visibility: minimum stays at dm = 2, depth deepens as tau rises | **PASS** — curves dm 0..4: tau = 0.6: 1.000, 0.713, 0.248, 0.753, 1.000; tau = 0.8: 1.000, 0.709, 0.109, 0.717, 1.000; tau = 0.95: 1.000, 0.708, 0.041, 0.708, 1.000. Argmin = 2 at every tau; V_min = 0.2480 / 0.1093 / 0.0411 (analytic 0.2500 / 0.1111 / 0.0256; bands [0.12, 0.40] / [0.03, 0.22] / [0.00, 0.12]); gaps 0.1387 (bar ≥ 0.05, distance 0.0887) and 0.0681 (bar ≥ 0.03, distance 0.0381); return V(dm = 4) = 1.0000 at every tau (bar \|V − 1\| ≤ 1e-6) |
+| (17) Separation: position stays put while depth moves | **PASS** — honeycomb argmins {0.6: 3, 0.8: 3, 0.95: 3}, square argmins {0.6: 2, 0.8: 2, 0.95: 2}; V_min ordering holds on both lattices. This claim COMBINES claims (15) and (16); it is not an independent measurement, stated as such |
+| (18) Decoherence spot-check at tau = 0.95 (square, straight + 1-turn pair) | **PASS** — mean V = 0.707, 0.706, 0.664, 0.645, 0.636 for sigma = 0, 0.1, 0.3, 0.5, 1.0 (analytic quadrature 0.7072, 0.6966, 0.6466, 0.6371, 0.6369); V(0.5) = 0.6446 (bar ≤ 0.68, distance 0.0354; drop from V(0) = 0.0626, bar ≥ 0.03, distance 0.0326); V(1.0) = 0.6358 inside plateau band [0.55, 0.72] — falls, then plateaus near 0.64, as predicted. A honeycomb straight + straight pair was NOT used: both its paths have m = 0, so tau does not enter it at all |
+
+### Second-seed repeat (tau headline sweeps, seeds {43, 8, 1235, 2027, 2719})
+
+- Tau honeycomb visibility: **PASS** — V_min per tau 0.3984 / 0.2034 / 0.0773 (frozen-seed 0.3633 / 0.1639 / 0.0453; spreads 0.0351, 0.0395, 0.0320); argmins 3 at every tau; gaps 0.1950 and 0.1261, still above the bars.
+- Tau square visibility: **PASS** — V_min per tau 0.2860 / 0.1494 / 0.0646 (frozen-seed 0.2480 / 0.1093 / 0.0411; spreads 0.0380, 0.0401, 0.0235); argmins 2 at every tau; gaps 0.1366 and 0.0848, still above the bars.
+- Tau decoherence: **PASS** — mean V = 0.707, 0.697, 0.651, 0.645, 0.637 (frozen-seed V(0.5) 0.6446, spread 0.0004).
+- Note: V_min is a near-cancellation, so disorder lifts it above the analytic value on every seed (frozen-seed honeycomb tau = 0.95: 0.0453 vs analytic 0.0385; square tau = 0.95: 0.0411 vs analytic 0.0256) and the second-seed values sit higher still. The verdicts are unchanged — the bands and gap bars were set wide enough to hold this — but V_min at tau = 0.95 is the least stable number in the package, reported, not hidden.
+
+## The reading in one sentence (v0.1.2)
+
+**The minimum stayed put while its depth moved: at every tau the
+minimum is at dm = 3 on the honeycomb and dm = 2 on the square
+(position set by phase, the turn angle), while V_min deepens from
+0.36 to 0.05 (honeycomb) and 0.25 to 0.04 (square) as tau rises
+from 0.6 to 0.95 (depth set by magnitude) — so the two jobs of a
+turn separate cleanly.**
+
 ## The reading in one sentence (v0.1.1)
 
 **The wrap moved with the lattice angle — minimum at dm = 2 and
@@ -153,7 +193,7 @@ past half a cycle and the interference comes back.**
 ## Run it
 
 ```bash
-make test    # 72 tests, stdlib unittest
+make test    # 94 tests, stdlib unittest
 make run     # full claim table, with the second-seed repeat
 ```
 
@@ -163,10 +203,10 @@ Requires Python ≥ 3.10. Stdlib only — no NumPy, no network.
 
 - `bee_superposition_microtubule/honeycomb.py` — the hexagonal lattice (cells, neighbours, vertex patch, Hales perimeters) and the paths through it (straight, zigzag, fixed-turn-count).
 - `bee_superposition_microtubule/square.py` — the square lattice (v0.1.1): 4 neighbours at 90-degree steps, checkerboard patch, same path shapes; the discriminating geometry test.
-- `bee_superposition_microtubule/superposition.py` — the per-link transmission law, complex amplitudes, visibility, phase noise, parallel paths. Takes a `lattice` parameter (honeycomb by default); the phase per turn is the lattice's own (pi/3 honeycomb, pi/2 square).
+- `bee_superposition_microtubule/superposition.py` — the per-link transmission law, complex amplitudes, visibility, phase noise, parallel paths. Takes a `lattice` parameter (honeycomb by default); the phase per turn is the lattice's own (pi/3 honeycomb, pi/2 square). Since v0.1.2 it also takes a `tau` parameter (default 0.8, the turn-cost factor); the v0.1.2 sweep runs tau in {0.6, 0.8, 0.95} on both lattices.
 - `bee_superposition_microtubule/microtubule.py` — the 13-protofilament cylinder mapping: axial and helical paths, dimer advances, seam crossings.
-- `bee_superposition_microtubule/lab.py` — the measured claims (1)–(7) and (8)–(13), and the second-seed repeat.
-- `PREREG.md` — the preregistration: claims, bars, pilot seed, directions, written before each final run (v0.1.1 addendum included).
+- `bee_superposition_microtubule/lab.py` — the measured claims (1)–(7), (8)–(13) and (14)–(18), and the second-seed repeat.
+- `PREREG.md` — the preregistration: claims, bars, pilot seed, directions, written before each final run (v0.1.1 and v0.1.2 addenda included).
 
 ## Honest limits
 
@@ -198,4 +238,12 @@ coherence in a living brain is made anywhere in this package.
   The square decoherence plateau near 0.64 is what the model
   predicts for a partially-coherent pair under uniform relative
   phase, not a fall to zero.
+- The tau sweep (v0.1.2) is a geometry test of the toy: it
+  separates the two jobs of a turn (cutting transmission vs
+  rotating phase). No tau value is a physical constant of any
+  real system, and no tau result is a microtubule claim.
+  V_min at tau = 0.95 is a near-cancellation and the least stable
+  number in the package (frozen-seed honeycomb 0.0453 vs analytic
+  0.0385; square 0.0411 vs analytic 0.0256; second-seed values
+  higher still) -- reported, not hidden.
 - Brisson sole author. No partner, funding, or endorsement exists.

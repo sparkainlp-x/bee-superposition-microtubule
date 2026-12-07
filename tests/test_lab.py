@@ -19,11 +19,12 @@ class LabTestCase(unittest.TestCase):
         cls.by_id = _by_id(cls.results)
         cls.repeat = lab.repeat_headline()
 
-    def test_all_thirteen_claims_present(self):
-        self.assertEqual(len(self.results), 13)
+    def test_all_eighteen_claims_present(self):
+        self.assertEqual(len(self.results), 18)
         self.assertEqual([r["id"] for r in self.results],
                          ["(1)", "(2)", "(3)", "(4)", "(5)", "(6)", "(7)",
-                          "(8)", "(9)", "(10)", "(11)", "(12)", "(13)"])
+                          "(8)", "(9)", "(10)", "(11)", "(12)", "(13)",
+                          "(14)", "(15)", "(16)", "(17)", "(18)"])
 
     def test_claim_1_geometry_pass(self):
         r = self.by_id["(1)"]
@@ -144,6 +145,74 @@ class LabTestCase(unittest.TestCase):
         self.assertAlmostEqual(r["mean_null_v"],
                                self.by_id["(7)"]["mean_null_v"], places=12)
 
+    def test_claim_14_tau_turn_cost_pass(self):
+        r = self.by_id["(14)"]
+        for (lat, tau), fit in sorted(r["fits"].items()):
+            self.assertEqual(
+                fit["verdict"],
+                "PASS" if abs(fit["slope"] - fit["expected_slope"])
+                <= fit["bar_slope_tol"] and fit["r2"] >= fit["bar_r2"]
+                else "FAIL")
+            self.assertAlmostEqual(fit["slope"], math.log(tau), delta=0.05)
+        self.assertEqual(r["verdict"], "PASS")
+        # Six fits: 2 lattices x 3 taus.
+        self.assertEqual(len(r["fits"]), 6)
+
+    def test_claim_15_tau_honeycomb_pass(self):
+        r = self.by_id["(15)"]
+        expect = (all(a == 3 for a in r["argmins"].values())
+                  and all(r["bar_vmin_bands"][tau][0] <= r["v_mins"][tau]
+                          <= r["bar_vmin_bands"][tau][1] for tau in (0.6, 0.8, 0.95))
+                  and r["gap_06_08"] >= r["bar_gap1"]
+                  and r["gap_08_095"] >= r["bar_gap2"]
+                  and all(abs(v - 1.0) <= r["bar_return_tol"]
+                          for v in r["returns"].values()))
+        self.assertEqual(r["verdict"], "PASS" if expect else "FAIL")
+        self.assertEqual(r["verdict"], "PASS")
+        # Position stays put at dm = 3 while depth moves with tau.
+        self.assertLess(r["v_mins"][0.95], r["v_mins"][0.8])
+        self.assertLess(r["v_mins"][0.8], r["v_mins"][0.6])
+
+    def test_claim_16_tau_square_pass(self):
+        r = self.by_id["(16)"]
+        expect = (all(a == 2 for a in r["argmins"].values())
+                  and all(r["bar_vmin_bands"][tau][0] <= r["v_mins"][tau]
+                          <= r["bar_vmin_bands"][tau][1] for tau in (0.6, 0.8, 0.95))
+                  and r["gap_06_08"] >= r["bar_gap1"]
+                  and r["gap_08_095"] >= r["bar_gap2"]
+                  and all(abs(v - 1.0) <= r["bar_return_tol"]
+                          for v in r["returns"].values()))
+        self.assertEqual(r["verdict"], "PASS" if expect else "FAIL")
+        self.assertEqual(r["verdict"], "PASS")
+        # Position stays put at dm = 2 while depth moves with tau.
+        self.assertLess(r["v_mins"][0.95], r["v_mins"][0.8])
+        self.assertLess(r["v_mins"][0.8], r["v_mins"][0.6])
+
+    def test_claim_17_tau_separation_pass(self):
+        r = self.by_id["(17)"]
+        expect = r["position_ok"] and r["depth_ok"]
+        self.assertEqual(r["verdict"], "PASS" if expect else "FAIL")
+        self.assertEqual(r["verdict"], "PASS")
+        # It combines claims (15) and (16), not a new measurement.
+        self.assertEqual(r["honeycomb_v_mins"],
+                         self.by_id["(15)"]["v_mins"])
+        self.assertEqual(r["square_v_mins"],
+                         self.by_id["(16)"]["v_mins"])
+
+    def test_claim_18_tau_decoherence_pass(self):
+        r = self.by_id["(18)"]
+        means = r["sweep"]["mean_v"]
+        expect = (r["v_sigma_0.5"] <= r["bar_v05"]
+                  and r["v_sigma_0.5"] <= r["v_sigma_0"] - r["bar_drop"]
+                  and means[2] < r["v_sigma_0"]
+                  and r["bar_plateau"][0] <= r["v_sigma_1.0"]
+                  <= r["bar_plateau"][1])
+        self.assertEqual(r["verdict"], "PASS" if expect else "FAIL")
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(r["tau"], 0.95)
+        # The plateau: V(1.0) is not below V(0.5) by much.
+        self.assertLess(abs(r["v_sigma_1.0"] - r["v_sigma_0.5"]), 0.1)
+
     def test_decoherence_sweep_baseline_is_point_estimate(self):
         # Sweep-wiring check: at sigma = 0 the sweep must equal the
         # point estimate V = 1.0 (straight + straight, no noise).
@@ -169,6 +238,27 @@ class LabTestCase(unittest.TestCase):
         self.assertAlmostEqual(rsv["v_dm2"], frozen_v2, delta=0.05)
         frozen_sq_v05 = self.by_id["(12)"]["v_sigma_0.5"]
         self.assertAlmostEqual(rsd["v_sigma_0.5"], frozen_sq_v05, delta=0.05)
+        # Tau headline sweeps repeat on the second seeds too.
+        rth = self.repeat["tau_honeycomb_visibility"]
+        rts = self.repeat["tau_square_visibility"]
+        rtd = self.repeat["tau_decoherence"]
+        self.assertEqual(rth["verdict"], "PASS")
+        self.assertEqual(rts["verdict"], "PASS")
+        self.assertEqual(rtd["verdict"], "PASS")
+        # Position still stays put on the second seeds.
+        self.assertEqual(rth["argmins"], {0.6: 3, 0.8: 3, 0.95: 3})
+        self.assertEqual(rts["argmins"], {0.6: 2, 0.8: 2, 0.95: 2})
+        # Mean and spread against the frozen-seed run (V_min per tau).
+        for tau in (0.6, 0.8, 0.95):
+            self.assertAlmostEqual(
+                rth["v_mins"][tau], self.by_id["(15)"]["v_mins"][tau],
+                delta=0.08)
+            self.assertAlmostEqual(
+                rts["v_mins"][tau], self.by_id["(16)"]["v_mins"][tau],
+                delta=0.08)
+        frozen_tau_v05 = self.by_id["(18)"]["v_sigma_0.5"]
+        self.assertAlmostEqual(rtd["v_sigma_0.5"], frozen_tau_v05,
+                               delta=0.05)
 
     def test_square_decoherence_sweep_baseline_is_point_estimate(self):
         # Sweep-wiring check: at sigma = 0 the square sweep must equal
@@ -183,7 +273,7 @@ class LabTestCase(unittest.TestCase):
     def test_report_counts_passes(self):
         text = lab.report(self.results, repeat=self.repeat)
         n_pass = sum(1 for r in self.results if r["verdict"] == "PASS")
-        self.assertIn(f"{n_pass}/13 claims pass", text)
+        self.assertIn(f"{n_pass}/18 claims pass", text)
 
 
 if __name__ == "__main__":

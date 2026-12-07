@@ -2,6 +2,54 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Changelog
 
+## 0.1.2 (2026-12-07)
+
+The turn-cost (tau) sweep: tau in {0.6, 0.8, 0.95} on BOTH
+lattices, separating the two jobs of a turn -- cutting
+transmission (magnitude, set by tau) from rotating the phase
+(set by the turn angle). Measured claims (bars frozen in the
+PREREG.md v0.1.2 addendum before the final run, pilot seed 99,
+frozen seeds {42, 7, 1234, 2026, 2718}): 18/18 pass, 94/94 tests
+pass. Claims (1)–(13) unchanged and still passing, reproduced
+exactly at the default tau = 0.8.
+
+- `superposition.py` generalised with a `tau` parameter (default
+  0.8; `transmission`, `amplitude`, `superpose`); `lab.py`
+  extended with claims (14)–(18); new `tests/test_tau_sweep.py`.
+- (14) tau-turn-cost PASS: all 6 fits exact -- slopes -0.5108,
+  -0.2231, -0.0513 = log(tau) on both lattices, R^2 = 1.0000
+  (exact because the disorder factor is the same for every turn
+  count and cancels in the fit).
+- (15) tau-honeycomb-visibility PASS: argmin = 3 at every tau;
+  V_min = 0.3633 / 0.1639 / 0.0453 (analytic 0.3654 / 0.1658 /
+  0.0385); gaps 0.1994 (bar >= 0.10) and 0.1185 (bar >= 0.05);
+  return V(dm = 6) = 1.0000 at every tau.
+- (16) tau-square-visibility PASS: argmin = 2 at every tau;
+  V_min = 0.2480 / 0.1093 / 0.0411 (analytic 0.2500 / 0.1111 /
+  0.0256); gaps 0.1387 (bar >= 0.05) and 0.0681 (bar >= 0.03);
+  return V(dm = 4) = 1.0000 at every tau.
+- (17) tau-separation PASS: position stays put (honeycomb argmins
+  3, square argmins 2, at every tau) while depth moves (V_min
+  ordering on both lattices). THE TWO JOBS OF A TURN SEPARATE:
+  position is set by phase, depth by tau. Combination of claims
+  (15) and (16), not an independent measurement.
+- (18) tau-decoherence PASS (square straight + 1-turn pair at
+  tau = 0.95): mean V = 0.707, 0.706, 0.664, 0.645, 0.636 for
+  sigma = 0, 0.1, 0.3, 0.5, 1.0 (analytic quadrature 0.7072,
+  0.6966, 0.6466, 0.6371, 0.6369); V(0.5) = 0.6446 (bar <= 0.68,
+  distance 0.0354; drop 0.0626, bar >= 0.03, distance 0.0326);
+  V(1.0) = 0.6358 inside the plateau band [0.55, 0.72].
+- Second-seed repeat (seeds {43, 8, 1235, 2027, 2719}): tau
+  honeycomb V_min 0.3984 / 0.2034 / 0.0773 (spreads 0.0351,
+  0.0395, 0.0320), tau square V_min 0.2860 / 0.1494 / 0.0646
+  (spreads 0.0380, 0.0401, 0.0235); argmins stay put at every
+  tau; tau decoherence V(0.5) = 0.645 (spread 0.0004). V_min at
+  tau = 0.95 is a near-cancellation and the least stable number
+  in the package (frozen-seed values sit above the analytic ones,
+  second-seed values higher still); the verdicts are unchanged
+  and the numbers are reported, not hidden.
+- No bar was moved after the final run; no threshold was changed.
+
 ## 0.1.1 (2026-12-07)
 
 The square-lattice test: the same superposition on a square lattice

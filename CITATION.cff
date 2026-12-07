@@ -10,7 +10,7 @@ authors:
     given-names: Jean-Francois
     orcid: https://orcid.org/0009-0000-9778-5374
     affiliation: Spark AI NLP
-version: 0.1.1
+version: 0.1.2
 date-released: 2026-12-07
 license: AGPL-3.0-only
 abstract: >-
@@ -20,7 +20,12 @@ abstract: >-
   superposition on a square lattice as a discriminating test of
   the phase rule: the visibility wrap moves with the lattice
   angle (minimum at turn-count difference 2, return at 4, vs 3
-  and 6 on the honeycomb). Classical wave toy, stdlib-only
+  and 6 on the honeycomb). v0.1.2 sweeps the turn cost tau in
+  {0.6, 0.8, 0.95} on both lattices: the visibility minimum stays
+  put (dm = 3 honeycomb, dm = 2 square) while its depth moves
+  with tau, separating the two jobs of a turn -- cutting
+  transmission (magnitude, set by tau) from rotating the phase
+  (set by the turn angle). Classical wave toy, stdlib-only
   Python: each path contributes a complex amplitude, interference
   visibility falls with turn-count difference and with phase
   noise, axial paths transmit more than helical paths, and

@@ -5,7 +5,10 @@ on a hexagonal honeycomb lattice, linked by an explicit lattice
 mapping to a 13-protofilament microtubule cylinder; v0.1.1 adds the
 same superposition on a square lattice as a discriminating test of
 the phase rule (the wrap moves with the lattice angle: minimum at
-dm = 2, return at dm = 4, vs 3 and 6 on the honeycomb).
+dm = 2, return at dm = 4, vs 3 and 6 on the honeycomb); v0.1.2 sweeps
+the turn cost tau in {0.6, 0.8, 0.95} on both lattices and separates
+the two jobs of a turn -- the visibility minimum stays put (dm = 3
+honeycomb, dm = 2 square) while its depth moves with tau.
 
 CLASSICAL wave toy, stdlib only. Complex amplitudes are a model,
 not quantum mechanics. No claim about consciousness, Orch OR, or

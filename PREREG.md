@@ -295,3 +295,201 @@ results above are NOT changed by it)
   more than the other curve points. The verdict is unchanged
   (bar <= 0.30), but the number itself is the least stable in
   the package -- reported, not hidden.
+
+---
+
+# Preregistration addendum — v0.1.2: the turn-cost (tau) sweep
+
+Written BEFORE the v0.1.2 final run. Claims (1)–(13), their bars
+and their v0.1.0/v0.1.1 results are untouched; the tau-sweep work
+is new claims (14)–(18). Same frozen seeds {42, 7, 1234, 2026,
+2718}, same second seeds {43, 8, 1235, 2027, 2719}, same settings
+h = 0.5, w = 6, path length 6 steps (7 steps only for the
+honeycomb return at dm = 6, as in claim 11).
+
+## Model (tau as a parameter)
+
+The per-link law is the SAME law (T = tau^m * (1 - h)^w *
+prod(1 + eps_i), eps ~ N(0, 0.05)); tau is now a parameter of the
+transmission/amplitude machinery, defaulting to 0.8, so every
+v0.1.0/v0.1.1 call is unchanged and must reproduce its old
+result exactly (asserted in a test). The sweep is
+tau in {0.6, 0.8, 0.95} on BOTH lattices. A turn does two jobs:
+it cuts transmission (magnitude, set by tau) and it rotates the
+phase (set by the turn angle, pi/3 honeycomb, pi/2 square). The
+sweep separates them: the position of the visibility minimum is
+set by phase, its depth by tau.
+
+## Analytic predictions (re-derived from the model, no disorder)
+
+A path with m turns has amplitude magnitude
+A(m) = tau^(m/2) * sqrt(0.5^6) = 0.125 * tau^(m/2) and phase
+m * PHASE_PER_TURN. Superposing a straight path (m = 0) with an
+m-turn path, V = |A(0) + A(m) * exp(i * m * PHASE_PER_TURN)| /
+(A(0) + A(m)). At the minimum the phase difference is pi, so the
+amplitudes oppose exactly and V_min = (1 - r) / (1 + r), where
+r = tau^(dm_min/2) is the amplitude ratio at the minimum:
+
+    honeycomb (dm_min = 3, r = tau^1.5):
+      tau = 0.60: V_min = (1 - 0.4648) / (1 + 0.4648) = 0.3654
+      tau = 0.80: V_min = (1 - 0.7155) / (1 + 0.7155) = 0.1658
+      tau = 0.95: V_min = (1 - 0.9259) / (1 + 0.9259) = 0.0385
+    square (dm_min = 2, r = tau^1):
+      tau = 0.60: V_min = (1 - 0.60) / (1 + 0.60) = 0.2500
+      tau = 0.80: V_min = (1 - 0.80) / (1 + 0.80) = 0.1111
+      tau = 0.95: V_min = (1 - 0.95) / (1 + 0.95) = 0.0256
+
+Full analytic curves (no disorder):
+
+    honeycomb tau = 0.60, dm 0..5: 1.0000, 0.8684, 0.5449, 0.3654, 0.6451, 0.9108
+    honeycomb tau = 0.80, dm 0..5: 1.0000, 0.8665, 0.5092, 0.1658, 0.5349, 0.8766
+    honeycomb tau = 0.95, dm 0..5: 1.0000, 0.8660, 0.5005, 0.0385, 0.5020, 0.8666
+    square tau = 0.60, dm 0..4:    1.0000, 0.7128, 0.2500, 0.7528, 1.0000
+    square tau = 0.80, dm 0..4:    1.0000, 0.7082, 0.1111, 0.7168, 1.0000
+    square tau = 0.95, dm 0..4:    1.0000, 0.7072, 0.0256, 0.7076, 1.0000
+
+So the minimum is at dm = 3 (honeycomb) and dm = 2 (square) for
+EVERY tau, and the return is V = 1 at dm = 6 (honeycomb) and
+dm = 4 (square) for EVERY tau (phases back in phase, so V = 1
+regardless of magnitudes, even with disorder). The depth moves:
+V_min(0.95) < V_min(0.8) < V_min(0.6) on both lattices, with
+analytic gaps honeycomb 0.1996 and 0.1274, square 0.1389 and
+0.0855. Turn-cost slopes: log T linear in turns with slope =
+log(tau): log(0.6) = -0.5108, log(0.8) = -0.2231,
+log(0.95) = -0.0513. The slope is exact by construction: the
+disorder factor prod(1 + eps_i) is the same for every turn count
+(same 6 draws per seed), so it cancels in the fit.
+
+Decoherence expectation for claim (18) (square straight + 1-turn
+pair at tau = 0.95, V(0) = 0.7072, amplitudes a1 = 0.125,
+a2 = 0.1218): the relative phase noise is delta ~ N(0,
+sigma * sqrt(12)). Integrating |a1 + a2 * exp(i * (pi/2 +
+delta))| / (a1 + a2) over that Gaussian (deterministic Simpson
+quadrature, no random draws) gives E[V] = 0.7072, 0.6966, 0.6466,
+0.6371, 0.6369 for sigma = 0, 0.1, 0.3, 0.5, 1.0. The model
+therefore predicts V falls from 0.7072 and then PLATEAUS near
+0.64 for sigma >= 0.5 -- NOT a fall to zero.
+
+## Pilot (seed 99 only)
+
+Pilot seed: 99, as in v0.1.0/v0.1.1. The pilot (a scratch script
+in /tmp, re-implementing the law independently of the package)
+was used ONLY to check directions, on seed 99, for the tau
+curves, the slopes, and the claim (18) decoherence sweep.
+Pilot values on seed 99 (single seed, not the frozen-seed mean):
+
+    honeycomb tau = 0.60, dm 0..5: 1.0000, 0.8706, 0.5632, 0.4107, 0.6677, 0.9164
+    honeycomb tau = 0.80, dm 0..5: 1.0000, 0.8677, 0.5196, 0.2171, 0.5518, 0.8807
+    honeycomb tau = 0.95, dm 0..5: 1.0000, 0.8667, 0.5046, 0.0915, 0.5081, 0.8680
+    square tau = 0.60, dm 0..4:    1.0000, 0.7184, 0.2993, 0.7644, 1.0000
+    square tau = 0.80, dm 0..4:    1.0000, 0.7113, 0.1634, 0.7236, 1.0000
+    square tau = 0.95, dm 0..4:    1.0000, 0.7086, 0.0788, 0.7101, 1.0000
+
+    argmin = 3 (honeycomb) and 2 (square) at every tau, on seed 99.
+    V_min gaps on seed 99: honeycomb 0.4107 - 0.2171 = 0.1936 and
+    0.2171 - 0.0915 = 0.1256; square 0.2993 - 0.1634 = 0.1359 and
+    0.1634 - 0.0788 = 0.0846 -- all in the predicted direction.
+    Slopes on seed 99: -0.510826, -0.223144, -0.051293, exact to
+    ~1e-16 against log(tau).
+    Decoherence Monte Carlo, seed 99, square tau = 0.95 pair:
+    mean V = 0.7072, 0.6957, 0.6416, 0.6312, 0.6111 for sigma = 0,
+    0.1, 0.3, 0.5, 1.0 (400 draws; V(0.5) = 0.6312, drop from
+    V(0) = 0.0760).
+
+Disclosure: the pilot used seed 99 ONLY. No frozen-seed or
+second-seed value was printed or seen before the bars below were
+frozen. The bars below were set from the analytic predictions
+with wide margins, not tuned to the pilot numbers: every V_min
+band below is at least ~0.07 wide around its analytic value, and
+every ordering-gap bar is at most half the analytic gap. The
+single-seed pilot V_min values sit up to ~0.05 above the analytic
+values (a near-cancellation is moved by disorder); the bands
+below are wide enough to hold them, and the frozen-seed mean
+(5 seeds) is expected to sit closer to the analytic value than a
+single seed does.
+
+## Claims (14)–(18), directions, bars
+
+### (14) Tau-sweep turn cost
+Direction: log transmission falls linearly as the number of
+turns rises, with slope = log(tau), for every tau in {0.6, 0.8,
+0.95} on BOTH lattices. Bars: for each of the 6 fits (2 lattices
+x 3 taus), |slope - log(tau)| <= 0.05 and R^2 >= 0.90, mean over
+frozen seeds, m = 0..5. Expected slopes: log(0.6) = -0.5108,
+log(0.8) = -0.2231, log(0.95) = -0.0513.
+
+### (15) Tau-sweep honeycomb visibility
+Direction: the minimum stays at dm = 3 for every tau (position
+set by phase), while its depth falls as tau rises toward 1
+(magnitudes equalise, so the opposite-phase cancellation
+deepens). Bars: argmin of the dm 0..5 curve = 3 for each tau;
+V_min in the bands tau = 0.6: [0.22, 0.50], tau = 0.8: [0.08,
+0.28], tau = 0.95: [0.00, 0.15]; ordering V_min(0.6) -
+V_min(0.8) >= 0.10 and V_min(0.8) - V_min(0.95) >= 0.05;
+return |V(dm = 6) - 1| <= 1e-6 for each tau (measured on 7-step
+paths, as in claim 11). Hand computation (no disorder):
+V_min(tau = 0.6) = (1 - 0.6^1.5) / (1 + 0.6^1.5) = 0.3654.
+
+### (16) Tau-sweep square visibility
+Direction: the minimum stays at dm = 2 for every tau, while its
+depth falls as tau rises toward 1. Bars: argmin of the dm 0..4
+curve = 2 for each tau; V_min in the bands tau = 0.6: [0.12,
+0.40], tau = 0.8: [0.03, 0.22], tau = 0.95: [0.00, 0.12];
+ordering V_min(0.6) - V_min(0.8) >= 0.05 and V_min(0.8) -
+V_min(0.95) >= 0.03; return |V(dm = 4) - 1| <= 1e-6 for each
+tau. Hand computation (no disorder): V_min(tau = 0.95) =
+(1 - 0.95) / (1 + 0.95) = 0.0256.
+
+### (17) Separation (position stays, depth moves)
+Direction: the two jobs of a turn separate -- position is set by
+phase (lattice angle), depth by tau (magnitude). Bars: argmin
+honeycomb = 3 and argmin square = 2 at every tau in {0.6, 0.8,
+0.95} (6 argmins total), AND the V_min ordering holds on both
+lattices (V_min(0.95) < V_min(0.8) < V_min(0.6), with the same
+gap bars as claims 15 and 16). This claim COMBINES the numbers
+of claims (15) and (16); it is not an independent measurement,
+stated as such (like claim 11, which combines the two curves).
+
+### (18) Decoherence spot-check at tau = 0.95 (square)
+Direction: mean V of a square straight + 1-turn pair at
+tau = 0.95 falls from its point estimate as phase-noise sigma
+grows, then plateaus near 0.64 (analytic quadrature above).
+Pair: straight + 1-turn, V(0) = 0.7072. Noise model: as claim
+(4)/(12) -- each link adds delta ~ N(0, sigma); a path's phase
+noise is the sum over its 6 links; the two paths' noises are
+independent; 400 draws per frozen seed. Bars (drop-based, as
+claim 12 -- NOT strict monotonicity, because the plateau makes
+per-step falling unreliable): V(sigma = 0.5) <= 0.68;
+V(sigma = 0.5) <= V(sigma = 0) - 0.03; V(sigma = 0.3) <
+V(sigma = 0); V(sigma = 1.0) inside the plateau band [0.55,
+0.72]. Sweep-wiring check: the sweep at sigma = 0 must equal the
+point estimate V = 0.7072. NOTE: a honeycomb straight + straight
+pair was NOT chosen for this spot-check, because both its paths
+have m = 0, so tau does not enter it at all -- it would merely
+replicate claim (4). The square 1-turn pair is the tau-sensitive
+choice.
+
+## Robustness to be reported
+
+- Distance from each measured value to its nearest bar.
+- Second-seed repeat of the headline sweeps (tau curves on both
+  lattices, claims 15 and 16, and the claim 18 decoherence spot
+  check) on seeds {43, 8, 1235, 2027, 2719}: report mean and
+  spread against the frozen-seed run, especially for the
+  near-cancellation V_min values (square tau = 0.95 and honeycomb
+  tau = 0.95).
+- One swept row recomputed by hand (V of straight + 2-turn square
+  path at tau = 0.95, no disorder: 0.0256) and compared with the
+  helper output.
+- Baseline check: the tau machinery at tau = 0.8 must reproduce
+  the v0.1.0/v0.1.1 numbers exactly (claims 2, 3, 9, 10, 11
+  unchanged in the final run).
+
+## What v0.1.2 does NOT claim
+
+The tau sweep is a geometry test of the toy: it separates the
+two jobs of a turn (cutting transmission vs rotating phase).
+No tau result is a microtubule claim, and no tau value is a
+physical constant of any real system. All v0.1.0/v0.1.1 limits
+still apply: classical wave toy, no claim about consciousness,
+Orch OR, or coherence in a living brain.
