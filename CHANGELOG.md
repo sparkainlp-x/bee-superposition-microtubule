@@ -2,6 +2,55 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Changelog
 
+## 0.1.1 (2026-12-07)
+
+The square-lattice test: the same superposition on a square lattice
+(4 neighbours, 90-degree steps, PHASE_PER_TURN = pi/2). The phase
+rule of the toy is "the turn angle itself", so the visibility wrap
+must move with the lattice angle. Measured claims (bars frozen in
+the PREREG.md v0.1.1 addendum before the final run, pilot seed 99,
+frozen seeds {42, 7, 1234, 2026, 2718}): 13/13 pass, 72/72 tests
+pass. Claims (1)–(7) unchanged and still passing.
+
+- New module `square.py` (square lattice, paths, checkerboard
+  patch); `superposition.py` generalised with a `lattice`
+  parameter (honeycomb default; existing calls unchanged).
+- (8) square-geometry PASS (all 7 checks exact).
+- (9) square-turn-cost PASS: slope -0.2231, expected log(0.8) =
+  -0.2231, R^2 = 1.0000 (same law as claim 2).
+- (10) square-visibility PASS: curve dm 0..4 = 1.000, 0.709, 0.109,
+  0.717, 1.000 (analytic no-disorder curve 1.0000, 0.7082, 0.1111,
+  0.7168, 1.0000); V falls strictly 0..2, rises strictly 2..4;
+  V(dm = 2) = 0.1093 (bar <= 0.30, distance 0.1907).
+- (11) lattice-comparison PASS: argmin square = 2, argmin honeycomb
+  = 3; V square return dm = 4 = 1.0000, V honeycomb return dm = 6
+  = 1.0000 (bar |V - 1| <= 1e-6). THE WRAP MOVED WITH THE LATTICE
+  ANGLE: 2/4 on the square vs 3/6 on the honeycomb. The wrap is
+  geometry, not a honeycomb artefact; the phase rule survives its
+  discriminating test.
+- (12) square-decoherence PASS: mean V = 0.708, 0.707, 0.667, 0.648,
+  0.639 for sigma = 0, 0.1, 0.3, 0.5, 1.0 (straight + 1-turn pair);
+  V(0.5) = 0.6481 (bar <= 0.68, distance 0.0319; drop from V(0) =
+  0.0601, bar >= 0.04, distance 0.0201); V(1.0) = 0.6391 inside the
+  plateau band [0.55, 0.72] -- V falls, then plateaus near 0.64
+  exactly as the analytic expectation predicts (0.6406 at sigma =
+  0.5, 0.6404 at sigma = 1.0), not a fall to zero.
+- (13) square-null-control PASS: random-phase mean V = 0.0891
+  (bar < 0.15); shuffled square turn-count ratio = 1.0086.
+  Post-run note: the shuffled half replicates claim (7b) exactly
+  (1.0086), because transmission depends only on turn count and
+  the same seeded draw sequences are used -- it is a replication,
+  not an independent measurement, like the random-phase half.
+- Second-seed repeat (seeds {43, 8, 1235, 2027, 2719}): square
+  visibility PASS (curve 1.000, 0.711, 0.149, 0.722, 1.000;
+  V(dm = 2) = 0.1494, spread 0.0401 vs frozen 0.1093 -- V(2) is a
+  near-cancellation, so disorder moves it more than the other
+  curve points; the verdict is unchanged); square decoherence PASS
+  (V(0.5) = 0.6486, spread 0.0004).
+- No bar was moved after the final run; no threshold was changed.
+  One test bug class was avoided by the v0.1.0 fix (1e-9 tolerance
+  on direction angles); no new bug was found.
+
 ## 0.1.0 (2026-12-07)
 
 First release. Wave-function superposition on a hexagonal honeycomb

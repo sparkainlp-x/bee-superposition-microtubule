@@ -127,3 +127,171 @@ parameter-free Diosi-Penrose model is excluded by XENONnT 2026;
 Penrose's 2020 Nobel was for black-hole formation, not Orch OR.
 The microtubule link is a geometric mapping analogy; honeycomb is
 bee geometry, not tubulin geometry.
+
+---
+
+# Preregistration addendum — v0.1.1: the square-lattice test
+
+Written BEFORE the v0.1.1 final run. Claims (1)–(7), their bars
+and their v0.1.0 results are untouched; the square work is new
+claims (8)–(13). Same frozen seeds {42, 7, 1234, 2026, 2718},
+same second seeds {43, 8, 1235, 2027, 2719}, same settings
+h = 0.5, w = 6, path length 6 steps.
+
+## Model (square)
+
+The square lattice (square.py): 4 neighbours per cell at 90-degree
+steps, neighbour distance 1, interior angle 90 degrees,
+checkerboard-bipartite. The per-link law is the SAME law as v0.1.0
+(T = tau^m * (1 - h)^w * prod(1 + eps_i), tau = 0.8, eps ~
+N(0, 0.05)); only the turn count and the geometric phase change.
+The phase rule of the toy is "the turn angle itself", so on the
+square lattice PHASE_PER_TURN = pi/2 per 90-degree turn (not pi/3
+as on the honeycomb). The square lattice is a geometry test only:
+it is NOT a microtubule claim and NOT bee geometry, and no square
+result below is presented as microtubule evidence.
+
+## Analytic predictions (re-derived from the model, no disorder)
+
+A path with m turns has amplitude magnitude
+A(m) = sqrt(0.8^m * 0.5^6) and phase m * pi/2. Superposing a
+straight path (m = 0, A = 0.125, phase 0) with an m-turn path,
+V = |A(0) + A(m) * exp(i * m * pi/2)| / (A(0) + A(m)):
+
+    dm = 0: A = 0.125000, phase 0    -> V = 1.0000
+    dm = 1: A = 0.111803, phase pi/2 -> V = 0.7082
+    dm = 2: A = 0.100000, phase pi   -> V = 0.1111 (minimum)
+    dm = 3: A = 0.089443, phase 3pi/2 -> V = 0.7168
+    dm = 4: A = 0.080000, phase 2pi  -> V = 1.0000 (full return)
+
+So the square minimum is at dm = 2 and the return at dm = 4,
+where the honeycomb's minimum is at dm = 3 (phase pi at 3 turns
+of pi/3) and its return at dm = 6 (phase 2pi at 6 turns of pi/3;
+honeycomb V(dm=3) = 0.1658 by the same arithmetic). If the
+measured square minimum/return land at 2/4, the wrap moves with
+the lattice angle and is geometry, not a honeycomb artefact; if
+they do not, the phase rule itself is wrong.
+
+Decoherence expectation for claim (12) (straight + 1-turn pair,
+V(0) = 0.7082): the relative phase noise is delta ~ N(0,
+sigma * sqrt(12)) (each path sums 6 links). Integrating
+|a1 + a2 * exp(i * (pi/2 + delta))| / (a1 + a2) over that
+Gaussian (deterministic quadrature, no random draws) gives
+E[V] = 0.7082, 0.6978, 0.6496, 0.6406, 0.6404 for sigma = 0, 0.1,
+0.3, 0.5, 1.0. The model therefore predicts V falls from 0.7082
+and then PLATEAUS near 0.64 for sigma >= 0.5 (once the relative
+phase is uniform, V is the uniform-phase average) -- NOT a fall
+to zero. No claim is made that V falls from sigma = 0.5 to 1.0.
+
+## Pilot (seed 99 only)
+
+Pilot seed: 99, as in v0.1.0. The pilot was used ONLY to check
+directions, on seed 99, for the curve shape, the decoherence
+sweep, and the shuffled turn-count ratio. Pilot values on seed 99:
+curve dm 0..4 = 1.0000, 0.7113, 0.1634, 0.7236, 1.0000 (falling
+0->2, rising 2->4, minimum at 2); decoherence mean V = 0.7082,
+0.6969, 0.6444, 0.6343, 0.6149 for sigma = 0, 0.1, 0.3, 0.5, 1.0
+(strictly falling on this seed); shuffled ratio = 1.014.
+
+Disclosure: the pilot used seed 99 ONLY. No frozen-seed or
+second-seed value was printed or seen before the bars below were
+frozen. The analytic decoherence expectations above are
+deterministic quadrature, not data. A robustness check on seeds
+1..10 (not frozen, not second seeds) showed per-seed strict
+falling is unreliable at the 0 -> 0.1 step (4 of 10 seeds rise)
+and at the 0.5 -> 1.0 step (expected difference 0.0002, a coin
+flip) -- that is WHY claim (12) bars are drop-based and plateau-
+aware instead of strictly-monotone across the whole grid. The
+bars below were set from the analytic predictions with wide
+margins, not tuned to the pilot numbers: the V(2) bar (0.30) is
+nearly 3x the analytic value (0.1111); the V(0.5) bar (0.68) is
+0.04 above the analytic expectation (0.6406).
+
+## Claims (8)–(13), directions, bars
+
+### (8) Square geometry
+Direction: exact, no sweep. Bar: all 7 checks exact -- 4
+neighbours, 90-degree steps (angles 0, 90, 180, 270), neighbour
+distance 1.0, interior angle 90 degrees, 3x3 checkerboard patch
+bipartite with 9 cells split 5 even / 4 odd, square perimeter
+4.0000 for unit area, Hales order hexagon 3.7224 < square 4.0000.
+
+### (9) Square turn cost
+Direction: log transmission falls linearly as the number of
+90-degree turns rises. Bar: |slope - log(0.8)| <= 0.05 and
+R^2 >= 0.90, mean over frozen seeds, m = 0..5. Expected slope
+log(0.8) = -0.2231 (same law as claim 2).
+
+### (10) Square superposition visibility
+Direction: V falls as the turn-count difference grows from 0 to
+2 (phase difference 0 to pi), then rises as it grows from 2 to 4
+(phase wraps past pi). Bars: V strictly decreasing for dm = 0, 1,
+2 and strictly increasing for dm = 2, 3, 4 (frozen-seed means);
+V(dm = 2) <= 0.30; V(dm = 2) <= V(dm = 1) - 0.2 and V(dm = 2) <=
+V(dm = 3) - 0.2; |V(dm = 4) - 1| <= 1e-6. Hand computation (no
+disorder): V(dm = 2) = |0.125 - 0.100| / (0.125 + 0.100) = 0.1111.
+
+### (11) Lattice comparison (the discriminating claim)
+Direction: the wrap moves with the lattice angle. Bars:
+argmin of the square curve (dm 0..4) = 2; argmin of the honeycomb
+curve (dm 0..5, claim 3) = 3; |V_square(dm = 4) - 1| <= 1e-6;
+|V_honeycomb(dm = 6) - 1| <= 1e-6, where V_honeycomb(dm = 6) is
+measured on 7-step paths (straight + path_with_turns(7, 6)) so
+that 6 turns fit. If the square minimum/return are 2/4 while the
+honeycomb's are 3/6, the wrap is geometry; anything else is a
+failure of the phase rule, recorded as FAIL.
+
+### (12) Square decoherence
+Direction: mean V falls from its point estimate as phase-noise
+sigma grows, then plateaus (analytic expectation above). Pair:
+straight + 1-turn path (V = 0.7082 at sigma = 0). Noise model:
+as claim (4) -- each link adds delta ~ N(0, sigma); a path's
+phase noise is the sum over its 6 links; the two paths' noises
+are independent; 400 draws per frozen seed. Bars: V(sigma = 0.5)
+<= 0.68; V(sigma = 0.5) <= V(sigma = 0) - 0.04; V(sigma = 0.3) <
+V(sigma = 0); V(sigma = 1.0) inside the plateau band [0.55, 0.72].
+Sweep-wiring check: the sweep at sigma = 0 must equal the point
+estimate V = 0.7082.
+
+### (13) Square null control (must pass as a null)
+Direction: no advantage, no visibility. Bars: (a) scrambled
+random phases over 100 equal paths give mean V < 0.15 (200 draws
+per frozen seed) -- this half is lattice-independent and
+replicates claim (7a) exactly, stated as a replication, not a new
+measurement; (b) shuffled square turn counts -- both paths
+drawing their turn count from the same uniform distribution over
+{0..5} -- give a transmission ratio of means inside [0.8, 1.25]
+(pilot seed 99: 1.014).
+
+## Robustness to be reported
+
+- Distance from each measured value to its nearest bar.
+- Second-seed repeat of the headline sweeps (claims 10 and 12) on
+  seeds {43, 8, 1235, 2027, 2719}: report mean and spread against
+  the frozen-seed run.
+- One swept row recomputed by hand (V of straight + 2-turn square
+  path, no disorder: 0.1111) and compared with the helper output.
+
+## What v0.1.1 does NOT claim
+
+The square lattice is a geometry test, not a microtubule claim.
+No square result is microtubule evidence. All v0.1.0 limits still
+apply: classical wave toy, no claim about consciousness, Orch OR,
+or coherence in a living brain.
+
+## Post-run note (v0.1.1, written after the final run; bars and
+results above are NOT changed by it)
+
+- Claim (13b), the shuffled square turn-count ratio, came out
+  EXACTLY equal to claim (7b) (1.0086). That is by construction,
+  not a coincidence: transmission depends only on turn count, and
+  the same seeded draw sequences are used in both claims. It is
+  a replication, not an independent measurement -- like the
+  random-phase half (13a). The genuinely square-specific
+  measurements are (8), (9), (10), (11) and (12).
+- The second-seed V(dm = 2) is 0.1494 against the frozen-seed
+  0.1093 (spread 0.0401, the largest spread in the package):
+  V(2) is a near-cancellation, so per-link disorder moves it
+  more than the other curve points. The verdict is unchanged
+  (bar <= 0.30), but the number itself is the least stable in
+  the package -- reported, not hidden.

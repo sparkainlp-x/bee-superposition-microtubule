@@ -40,6 +40,7 @@ N_NEIGHBOURS = 6
 NEIGHBOUR_DISTANCE = math.sqrt(3.0)  # for circumradius 1
 INTERIOR_ANGLE_DEG = 120.0
 TURN_ANGLE_DEG = 60.0  # direction change at a cell (exterior angle)
+PHASE_PER_TURN = math.pi / 3.0  # geometric phase per 60-degree turn (designed)
 
 
 def cell_center(q: int, r: int) -> tuple[float, float]:

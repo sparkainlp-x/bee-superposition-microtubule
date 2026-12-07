@@ -12,6 +12,13 @@ bee's geometry — linked by an explicit lattice mapping to a
 honeycomb contributes one complex amplitude; the amplitudes
 interfere, and the interference visibility is what is measured.
 
+v0.1.1 adds the same superposition on a SQUARE lattice (4
+neighbours, 90-degree steps, phase pi/2 per turn) as a
+discriminating test of the phase rule: if the visibility wrap
+moves with the lattice angle, the wrap is geometry, not a
+honeycomb artefact. It moved: minimum at dm = 2 and return at
+dm = 4 on the square, vs 3 and 6 on the honeycomb.
+
 ## The model
 
 A path is a sequence of honeycomb cells, each step crossing one
@@ -49,6 +56,13 @@ the turn-count difference: it falls as the difference grows from
 0 to 3 turns (phase difference 0 to pi), then rises again as the
 phase wraps past pi. That wrap is a measured property of this
 toy (see claim 3).
+
+On the square lattice (v0.1.1, square.py) the same rule gives
+phi = m * pi/2 per 90-degree turn, so the minimum moves to
+turn-count difference 2 and the return to difference 4 (see
+claims 10 and 11). The phase rule is "the turn angle itself",
+so it moves with the lattice angle -- and the measurement
+confirms it does.
 
 Phase noise (decoherence in the toy): each link of a path adds
 an independent Gaussian phase jitter delta ~ N(0, sigma) radians;
@@ -98,6 +112,36 @@ height h = 0.5, barrier width w = 6 links, path length 6 steps.
 - Visibility: **PASS** — gap 0.1203 (frozen-seed gap 0.1233, spread 0.0030); curve 1.000, 0.868, 0.517, 0.203, 0.548, 0.880.
 - Decoherence: **PASS** — mean V = 1.000, 0.985, 0.871, 0.724, 0.637 (frozen-seed V(0.5) 0.7238, spread 0.0000 at sigma = 0.5).
 
+## Measured claims (v0.1.1) — the square-lattice test
+
+Bars frozen in the PREREG.md addendum before the final run (pilot
+seed 99). Same frozen seeds {42, 7, 1234, 2026, 2718}, same
+settings h = 0.5, w = 6, path length 6 steps. 72/72 tests pass.
+**13/13 claims pass** (claims 1–7 above unchanged and still
+passing).
+
+| Claim | Result |
+|---|---|
+| (8) Square geometry: 4 neighbours, 90° steps, distance 1, 90°, checkerboard bipartite 9 cells 5/4, square perimeter 4.0000 | **PASS** — all 7 checks exact |
+| (9) Square turn cost: log T linear in turns, slope = log(0.8) | **PASS** — slope −0.2231, expected −0.2231, difference 0.0000, R² = 1.0000 (bars: \|slope − expected\| ≤ 0.05, R² ≥ 0.90) |
+| (10) Square visibility: V falls dm 0..2, rises dm 2..4; minimum at dm = 2, return at dm = 4 | **PASS** — curve dm 0..4: 1.000, 0.709, 0.109, 0.717, 1.000 (analytic no-disorder curve 1.0000, 0.7082, 0.1111, 0.7168, 1.0000); V(dm = 2) = 0.1093 (bar ≤ 0.30, distance 0.1907); \|V(dm = 4) − 1\| = 0.00 (bar ≤ 1e-6) |
+| (11) Lattice comparison: wrap moves with the lattice angle | **PASS** — argmin square = 2, argmin honeycomb = 3; V square return dm = 4 = 1.0000, V honeycomb return dm = 6 = 1.0000 (bar \|V − 1\| ≤ 1e-6) |
+| (12) Square decoherence: mean V falls from 0.7082, then plateaus near 0.64 | **PASS** — mean V = 0.708, 0.707, 0.667, 0.648, 0.639 for sigma = 0, 0.1, 0.3, 0.5, 1.0 (straight + 1-turn pair); V(0.5) = 0.6481 (bar ≤ 0.68, distance 0.0319; drop from V(0) = 0.0601, bar ≥ 0.04, distance 0.0201); V(1.0) = 0.6391 inside plateau band [0.55, 0.72] |
+| (13) Square null control: random phases V near 0; shuffled square turn counts no advantage | **PASS** — random-phase mean V = 0.0891 (bar < 0.15, distance 0.0609; max single draw 0.2451); shuffled ratio = 1.0086 (bar [0.8, 1.25], distance 0.2086). Post-run note: the shuffled half replicates claim (7b) exactly, because transmission depends only on turn count and the same seeded draw sequences are used — a replication, not an independent measurement, like the random-phase half |
+
+### Second-seed repeat (square headline sweeps, seeds {43, 8, 1235, 2027, 2719})
+
+- Square visibility: **PASS** — curve 1.000, 0.711, 0.149, 0.722, 1.000; V(dm = 2) = 0.1494 (frozen-seed 0.1093, spread 0.0401 — V(2) is a near-cancellation, so disorder moves it more than the other curve points; the verdict is unchanged).
+- Square decoherence: **PASS** — mean V = 0.708, 0.699, 0.654, 0.649, 0.641 (frozen-seed V(0.5) 0.6481, spread 0.0004).
+
+## The reading in one sentence (v0.1.1)
+
+**The wrap moved with the lattice angle — minimum at dm = 2 and
+return at dm = 4 on the square, vs 3 and 6 on the honeycomb — so
+the interference wrap is geometry, not a honeycomb artefact, and
+the phase rule ("the turn angle itself") survives its
+discriminating test.**
+
 ## The reading in one sentence
 
 **On a honeycomb, turns do two things at once: each 60-degree
@@ -109,7 +153,7 @@ past half a cycle and the interference comes back.**
 ## Run it
 
 ```bash
-make test    # 47 tests, stdlib unittest
+make test    # 72 tests, stdlib unittest
 make run     # full claim table, with the second-seed repeat
 ```
 
@@ -118,10 +162,11 @@ Requires Python ≥ 3.10. Stdlib only — no NumPy, no network.
 ## Files
 
 - `bee_superposition_microtubule/honeycomb.py` — the hexagonal lattice (cells, neighbours, vertex patch, Hales perimeters) and the paths through it (straight, zigzag, fixed-turn-count).
-- `bee_superposition_microtubule/superposition.py` — the per-link transmission law, complex amplitudes, visibility, phase noise, parallel paths.
+- `bee_superposition_microtubule/square.py` — the square lattice (v0.1.1): 4 neighbours at 90-degree steps, checkerboard patch, same path shapes; the discriminating geometry test.
+- `bee_superposition_microtubule/superposition.py` — the per-link transmission law, complex amplitudes, visibility, phase noise, parallel paths. Takes a `lattice` parameter (honeycomb by default); the phase per turn is the lattice's own (pi/3 honeycomb, pi/2 square).
 - `bee_superposition_microtubule/microtubule.py` — the 13-protofilament cylinder mapping: axial and helical paths, dimer advances, seam crossings.
-- `bee_superposition_microtubule/lab.py` — the measured claims (1)–(7) and the second-seed repeat.
-- `PREREG.md` — the preregistration: claims, bars, pilot seed, directions, written before the final run.
+- `bee_superposition_microtubule/lab.py` — the measured claims (1)–(7) and (8)–(13), and the second-seed repeat.
+- `PREREG.md` — the preregistration: claims, bars, pilot seed, directions, written before each final run (v0.1.1 addendum included).
 
 ## Honest limits
 
@@ -148,4 +193,9 @@ coherence in a living brain is made anywhere in this package.
   from stdlib random.Random.
 - The visibility wrap at turn-count differences 4–5 is a
   property of the toy's periodic phase, not a physical prediction.
+- The square lattice (v0.1.1) is a geometry test only, not a
+  microtubule claim: no square result is microtubule evidence.
+  The square decoherence plateau near 0.64 is what the model
+  predicts for a partially-coherent pair under uniform relative
+  phase, not a fall to zero.
 - Brisson sole author. No partner, funding, or endorsement exists.

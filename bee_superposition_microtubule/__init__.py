@@ -2,18 +2,22 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Bee superposition on a microtubule map: wave-function superposition
 on a hexagonal honeycomb lattice, linked by an explicit lattice
-mapping to a 13-protofilament microtubule cylinder.
+mapping to a 13-protofilament microtubule cylinder; v0.1.1 adds the
+same superposition on a square lattice as a discriminating test of
+the phase rule (the wrap moves with the lattice angle: minimum at
+dm = 2, return at dm = 4, vs 3 and 6 on the honeycomb).
 
 CLASSICAL wave toy, stdlib only. Complex amplitudes are a model,
 not quantum mechanics. No claim about consciousness, Orch OR, or
 coherence in a living brain is made anywhere in this package; the
 microtubule link is a geometric mapping analogy, and the honeycomb
-is bee geometry, not tubulin geometry.
+is bee geometry, not tubulin geometry. The square lattice is a
+geometry test only, not a microtubule claim.
 """
 
 from __future__ import annotations
 
-from . import honeycomb, lab, microtubule, superposition
+from . import honeycomb, lab, microtubule, square, superposition
 from .lab import evaluate_all, repeat_headline, report
 from .superposition import amplitude, transmission, visibility
 
@@ -25,6 +29,7 @@ __all__ = [
     "microtubule",
     "repeat_headline",
     "report",
+    "square",
     "superposition",
     "transmission",
     "visibility",

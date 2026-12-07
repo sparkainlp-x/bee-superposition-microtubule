@@ -10,24 +10,29 @@ authors:
     given-names: Jean-Francois
     orcid: https://orcid.org/0009-0000-9778-5374
     affiliation: Spark AI NLP
-version: 0.1.0
+version: 0.1.1
 date-released: 2026-12-07
 license: AGPL-3.0-only
 abstract: >-
   Wave-function superposition on a hexagonal honeycomb lattice
   (the bee's geometry), linked by an explicit lattice mapping to
-  a 13-protofilament microtubule cylinder. Classical wave toy,
-  stdlib-only Python: each path contributes a complex amplitude,
-  interference visibility falls with turn-count difference and
-  with phase noise, axial paths transmit more than helical paths,
-  and parallel paths add coherently. Preregistered claims,
-  measured honestly. No claim about consciousness, Orch OR, or
-  coherence in a living brain; the microtubule link is a geometric
-  mapping analogy.
+  a 13-protofilament microtubule cylinder, plus the same
+  superposition on a square lattice as a discriminating test of
+  the phase rule: the visibility wrap moves with the lattice
+  angle (minimum at turn-count difference 2, return at 4, vs 3
+  and 6 on the honeycomb). Classical wave toy, stdlib-only
+  Python: each path contributes a complex amplitude, interference
+  visibility falls with turn-count difference and with phase
+  noise, axial paths transmit more than helical paths, and
+  parallel paths add coherently. Preregistered claims, measured
+  honestly. No claim about consciousness, Orch OR, or coherence
+  in a living brain; the microtubule link is a geometric mapping
+  analogy.
 keywords:
   - honeycomb
   - superposition
   - visibility
   - microtubule
   - bee geometry
+  - square lattice
   - synthetic

@@ -48,6 +48,16 @@ bar after seeing a final result):
     uniform distribution -- give a transmission ratio of means
     inside [0.8, 1.25], i.e. no straight-vs-zigzag advantage.
 
+v0.1.1 adds the square-lattice test (same law, PHASE_PER_TURN =
+pi/2, claims (8)-(13) in the PREREG addendum): (8) square geometry,
+(9) square turn cost, (10) square visibility curve (minimum at
+dm = 2, return at dm = 4), (11) lattice comparison (square 2/4 vs
+honeycomb 3/6 -- the wrap moves with the lattice angle), (12)
+square decoherence on a straight + 1-turn pair (falls, then
+plateaus near 0.64 as the model predicts), (13) square null
+control. The square lattice is a geometry test only, not a
+microtubule claim.
+
 A claim that fails is recorded as FAIL, honestly, with its measured
 numbers. The test suite asserts the measurements are as computed and
 the verdicts follow from them; it does not move a bar to force a pass.
@@ -61,6 +71,7 @@ import random
 
 from . import honeycomb as hc
 from . import microtubule as mt
+from . import square as sq
 from . import superposition as sp
 
 FROZEN_SEEDS = (42, 7, 1234, 2026, 2718)
@@ -86,19 +97,34 @@ BAR_NULL_V = 0.15
 BAR_SHUFFLE_LO = 0.8
 BAR_SHUFFLE_HI = 1.25
 BAR_VIS_MAX = 1.0 + 1e-12
+# v0.1.1 square-lattice bars (PREREG.md addendum, frozen before the run).
+BAR_SQ_TURN_SLOPE_TOL = 0.05
+BAR_SQ_TURN_R2 = 0.90
+BAR_SQ_V2_MAX = 0.30
+BAR_SQ_V2_MARGIN = 0.2
+BAR_SQ_RETURN_TOL = 1e-6
+BAR_SQ_DECOH_V05 = 0.68
+BAR_SQ_DECOH_DROP = 0.04
+BAR_SQ_PLATEAU = (0.55, 0.72)
+BAR_SQ_NULL_V = 0.15
+BAR_SQ_SHUFFLE_LO = 0.8
+BAR_SQ_SHUFFLE_HI = 1.25
 
 
-def _mean_transmission(path, seeds=FROZEN_SEEDS, extra_turns: int = 0) -> float:
+def _mean_transmission(path, seeds=FROZEN_SEEDS, extra_turns: int = 0,
+                       lattice=None) -> float:
     """Mean transmission over the frozen seeds (one disorder draw per
     barrier link per seed)."""
     ts = [sp.transmission(path, HEIGHT, WIDTH, rng=random.Random(s),
-                          extra_turns=extra_turns) for s in seeds]
+                          extra_turns=extra_turns, lattice=lattice)
+          for s in seeds]
     return float(sum(ts) / len(ts))
 
 
-def _mean_visibility(paths, seeds=FROZEN_SEEDS) -> dict:
+def _mean_visibility(paths, seeds=FROZEN_SEEDS, lattice=None) -> dict:
     """Mean visibility over the frozen seeds, with the per-seed range."""
-    vs = [sp.superpose(paths, HEIGHT, WIDTH, rng=random.Random(s))["visibility"]
+    vs = [sp.superpose(paths, HEIGHT, WIDTH, rng=random.Random(s),
+                       lattice=lattice)["visibility"]
           for s in seeds]
     return {"mean": float(sum(vs) / len(vs)), "min": min(vs), "max": max(vs),
             "per_seed": vs}
@@ -188,13 +214,20 @@ def claim_visibility(seeds=FROZEN_SEEDS) -> dict:
             "curve_dm0_to_5": curve, "falling_dm0_to_3": falling}
 
 
-def _decoherence_means(sigmas=SIGMAS, seeds=FROZEN_SEEDS) -> dict:
-    """Mean V of a straight + straight pair under per-link Gaussian
-    phase noise, for each sigma. Each link adds delta ~ N(0, sigma);
+def _decoherence_means(sigmas=SIGMAS, seeds=FROZEN_SEEDS,
+                       amplitudes=None) -> dict:
+    """Mean V of a pair of amplitudes under per-link Gaussian phase
+    noise, for each sigma. Each link adds delta ~ N(0, sigma);
     a path's phase noise is the sum over its 6 links; the two paths'
     noises are independent. One Random(seed) per (seed, sigma), so
-    the same underlying draws are scaled by sigma (paired)."""
-    a = sp.amplitude(hc.straight_path((1, 0), STEPS), HEIGHT, WIDTH)
+    the same underlying draws are scaled by sigma (paired).
+    `amplitudes` is the pair (default: honeycomb straight +
+    straight, V = 1 at sigma = 0); the square claim passes its own
+    straight + 1-turn pair."""
+    if amplitudes is None:
+        a = sp.amplitude(hc.straight_path((1, 0), STEPS), HEIGHT, WIDTH)
+        amplitudes = [a, a]
+    a1, a2 = amplitudes
     per_sigma = []
     per_seed = []
     for sigma in sigmas:
@@ -205,8 +238,8 @@ def _decoherence_means(sigmas=SIGMAS, seeds=FROZEN_SEEDS) -> dict:
             for _ in range(N_DRAWS):
                 d1 = sum(rng.gauss(0.0, sigma) for _ in range(STEPS))
                 d2 = sum(rng.gauss(0.0, sigma) for _ in range(STEPS))
-                vs.append(sp.visibility([a * cmath.exp(1j * d1),
-                                         a * cmath.exp(1j * d2)]))
+                vs.append(sp.visibility([a1 * cmath.exp(1j * d1),
+                                         a2 * cmath.exp(1j * d2)]))
             seed_means.append(sum(vs) / len(vs))
         per_seed.append(seed_means)
         per_sigma.append(sum(seed_means) / len(seed_means))
@@ -312,6 +345,182 @@ def claim_null(seeds=FROZEN_SEEDS) -> dict:
             "n_null_paths": NULL_PATHS, "n_null_draws": NULL_DRAWS}
 
 
+def claim_square_geometry() -> dict:
+    """(8) The square geometry is exact."""
+    nbs = sq.neighbours(0, 0)
+    dists = [math.hypot(*(a - b for a, b in zip(sq.cell_center(*c), sq.cell_center(0, 0))))
+             for c in nbs]
+    angles = sorted(sq.direction_angle(d) for d in sq.NEIGHBOUR_OFFSETS)
+    expected_angles = [0.0, 90.0, 180.0, 270.0]
+    patch = sq.checkerboard_patch(3)
+    per_sq = hc.tile_perimeter("square")
+    per_hex = hc.tile_perimeter("hexagon")
+    checks = {
+        "n_neighbours": len(nbs) == 4,
+        "neighbour_distance_1": all(abs(d - 1.0) < 1e-12 for d in dists),
+        "angles_90_deg_steps": all(abs(a - e) < 1e-9
+                                   for a, e in zip(angles, expected_angles)),
+        "interior_angle_90": sq.INTERIOR_ANGLE_DEG == 90.0,
+        "patch_bipartite": patch["bipartite"] is True,
+        "patch_9_cells_5_4": (patch["n_cells"], patch["even"],
+                              patch["odd"]) == (9, 5, 4),
+        "hales_hex_lt_square": per_hex < per_sq,
+    }
+    verdict = "PASS" if all(checks.values()) else "FAIL"
+    return {"id": "(8)", "name": "square-geometry", "verdict": verdict,
+            "checks": checks, "perimeter_square": per_sq,
+            "perimeter_hexagon": per_hex}
+
+
+def claim_square_turn_cost(seeds=FROZEN_SEEDS) -> dict:
+    """(9) Log transmission is linear in the number of 90-degree turns,
+    slope = log(0.8). Same law as claim (2); only the lattice changed."""
+    turns = list(range(0, STEPS))
+    log_t = []
+    for m in turns:
+        path = sq.path_with_turns(STEPS, m)
+        ts = [sp.transmission(path, HEIGHT, WIDTH, rng=random.Random(s),
+                              lattice=sq) for s in seeds]
+        log_t.append(sum(math.log(max(t, 1e-300)) for t in ts) / len(ts))
+    slope, _, r2 = _linfit(turns, log_t)
+    expected = math.log(sp.TAU_TURN)
+    verdict = ("PASS" if abs(slope - expected) <= BAR_SQ_TURN_SLOPE_TOL
+               and r2 >= BAR_SQ_TURN_R2 else "FAIL")
+    return {"id": "(9)", "name": "square-turn-cost", "verdict": verdict,
+            "slope": slope, "expected_slope": expected, "r2": r2,
+            "log_t": log_t, "bar_slope_tol": BAR_SQ_TURN_SLOPE_TOL,
+            "bar_r2": BAR_SQ_TURN_R2}
+
+
+def _square_visibility_curve(seeds=FROZEN_SEEDS) -> list[float]:
+    """Mean V of straight + path_with_turns(m) on the square lattice,
+    m = 0..4."""
+    straight = sq.straight_path((1, 0), STEPS)
+    return [_mean_visibility([straight, sq.path_with_turns(STEPS, m)],
+                             seeds, lattice=sq)["mean"]
+            for m in range(5)]
+
+
+def claim_square_visibility(seeds=FROZEN_SEEDS) -> dict:
+    """(10) On the square lattice V falls strictly for dm = 0, 1, 2 and
+    rises strictly for dm = 2, 3, 4; the minimum is at dm = 2
+    (V <= 0.30, at least 0.2 below both neighbours) and the full
+    return is at dm = 4 (|V - 1| <= 1e-6)."""
+    curve = _square_visibility_curve(seeds)
+    falling = all(curve[i] > curve[i + 1] for i in range(2))
+    rising = all(curve[i] < curve[i + 1] for i in range(2, 4))
+    v2 = curve[2]
+    v2_ok = (v2 <= BAR_SQ_V2_MAX
+             and v2 <= curve[1] - BAR_SQ_V2_MARGIN
+             and v2 <= curve[3] - BAR_SQ_V2_MARGIN)
+    return_ok = abs(curve[4] - 1.0) <= BAR_SQ_RETURN_TOL
+    verdict = "PASS" if falling and rising and v2_ok and return_ok else "FAIL"
+    return {"id": "(10)", "name": "square-visibility", "verdict": verdict,
+            "curve_dm0_to_4": curve, "falling_dm0_to_2": falling,
+            "rising_dm2_to_4": rising, "v_dm2": v2,
+            "bar_v2_max": BAR_SQ_V2_MAX, "bar_v2_margin": BAR_SQ_V2_MARGIN,
+            "bar_return_tol": BAR_SQ_RETURN_TOL}
+
+
+def claim_lattice_comparison(seeds=FROZEN_SEEDS) -> dict:
+    """(11) The wrap moves with the lattice angle: the square curve's
+    minimum is at dm = 2 and its return at dm = 4, while the
+    honeycomb curve's minimum is at dm = 3 and its return at dm = 6
+    (measured on 7-step paths so 6 turns fit)."""
+    sq_curve = _square_visibility_curve(seeds)
+    hc_curve = _visibility_curve(seeds)
+    argmin_sq = min(range(len(sq_curve)), key=lambda i: sq_curve[i])
+    argmin_hc = min(range(len(hc_curve)), key=lambda i: hc_curve[i])
+    # Honeycomb return at dm = 6: 7-step straight + 6-turn path.
+    hc_return = _mean_visibility(
+        [hc.straight_path((1, 0), STEPS + 1),
+         hc.path_with_turns(STEPS + 1, STEPS)], seeds)["mean"]
+    sq_return_ok = abs(sq_curve[4] - 1.0) <= BAR_SQ_RETURN_TOL
+    hc_return_ok = abs(hc_return - 1.0) <= BAR_SQ_RETURN_TOL
+    verdict = ("PASS" if argmin_sq == 2 and argmin_hc == 3
+               and sq_return_ok and hc_return_ok else "FAIL")
+    return {"id": "(11)", "name": "lattice-comparison", "verdict": verdict,
+            "argmin_square": argmin_sq, "argmin_honeycomb": argmin_hc,
+            "square_curve": sq_curve, "honeycomb_curve": hc_curve,
+            "v_square_return_dm4": sq_curve[4],
+            "v_honeycomb_return_dm6": hc_return,
+            "bar_return_tol": BAR_SQ_RETURN_TOL}
+
+
+def _square_decoherence_pair() -> list[complex]:
+    """The claim (12) pair: square straight + 1-turn path."""
+    return [sp.amplitude(sq.straight_path((1, 0), STEPS), HEIGHT, WIDTH,
+                         lattice=sq),
+            sp.amplitude(sq.path_with_turns(STEPS, 1), HEIGHT, WIDTH,
+                         lattice=sq)]
+
+
+def claim_square_decoherence(seeds=FROZEN_SEEDS) -> dict:
+    """(12) On the square lattice, mean V of a straight + 1-turn pair
+    falls from its point estimate as phase-noise sigma grows, then
+    plateaus near 0.64 (the model predicts a plateau, not a fall to
+    zero -- see PREREG addendum). Bars: V(0.5) <= 0.68, V(0.5) at
+    least 0.04 below V(0), V(0.3) below V(0), V(1.0) in [0.55, 0.72]."""
+    sweep = _decoherence_means(SIGMAS, seeds,
+                               amplitudes=_square_decoherence_pair())
+    means = sweep["mean_v"]
+    v0 = means[0]
+    v03 = means[list(SIGMAS).index(0.3)]
+    v05 = means[list(SIGMAS).index(0.5)]
+    v10 = means[list(SIGMAS).index(1.0)]
+    verdict = ("PASS" if v05 <= BAR_SQ_DECOH_V05
+               and v05 <= v0 - BAR_SQ_DECOH_DROP
+               and v03 < v0
+               and BAR_SQ_PLATEAU[0] <= v10 <= BAR_SQ_PLATEAU[1]
+               else "FAIL")
+    return {"id": "(12)", "name": "square-decoherence", "verdict": verdict,
+            "sweep": sweep, "v_sigma_0": v0, "v_sigma_0.5": v05,
+            "v_sigma_1.0": v10, "bar_v05": BAR_SQ_DECOH_V05,
+            "bar_drop": BAR_SQ_DECOH_DROP,
+            "bar_plateau": BAR_SQ_PLATEAU}
+
+
+def claim_square_null(seeds=FROZEN_SEEDS) -> dict:
+    """(13) Square null control. (a) Scrambled random phases over 100
+    paths give mean V < 0.15 -- lattice-independent, a replication
+    of claim (7a). (b) Shuffled square turn counts give a
+    transmission ratio of means inside [0.8, 1.25]."""
+    # (a) Random phases.
+    seed_means = []
+    max_single = 0.0
+    for s in seeds:
+        rng = random.Random(s)
+        vs = []
+        for _ in range(NULL_DRAWS):
+            ph = [rng.uniform(0.0, 2.0 * math.pi) for _ in range(NULL_PATHS)]
+            v = sp.visibility([cmath.exp(1j * p) for p in ph])
+            vs.append(v)
+            max_single = max(max_single, v)
+        seed_means.append(sum(vs) / len(vs))
+    mean_null_v = sum(seed_means) / len(seed_means)
+    # (b) Shuffled square turn counts.
+    ratios = []
+    for s in seeds:
+        rng = random.Random(s)
+        ta = [sp.transmission(sq.path_with_turns(STEPS, rng.randint(0, 5)),
+                              HEIGHT, WIDTH, lattice=sq)
+              for _ in range(SHUFFLE_DRAWS)]
+        tb = [sp.transmission(sq.path_with_turns(STEPS, rng.randint(0, 5)),
+                              HEIGHT, WIDTH, lattice=sq)
+              for _ in range(SHUFFLE_DRAWS)]
+        ratios.append((sum(ta) / len(ta)) / (sum(tb) / len(tb)))
+    mean_ratio = sum(ratios) / len(ratios)
+    verdict = ("PASS" if mean_null_v < BAR_SQ_NULL_V
+               and BAR_SQ_SHUFFLE_LO <= mean_ratio <= BAR_SQ_SHUFFLE_HI
+               else "FAIL")
+    return {"id": "(13)", "name": "square-null-control", "verdict": verdict,
+            "mean_null_v": mean_null_v, "per_seed_null_v": seed_means,
+            "max_single_draw_v": max_single, "bar_null_v": BAR_SQ_NULL_V,
+            "shuffled_ratio": mean_ratio, "per_seed_ratios": ratios,
+            "bar_shuffle": (BAR_SQ_SHUFFLE_LO, BAR_SQ_SHUFFLE_HI),
+            "n_null_paths": NULL_PATHS, "n_null_draws": NULL_DRAWS}
+
+
 def evaluate_all(seeds=FROZEN_SEEDS) -> list[dict]:
     """Run every claim on the given seeds. Bars are frozen; verdicts
     are measured."""
@@ -323,15 +532,24 @@ def evaluate_all(seeds=FROZEN_SEEDS) -> list[dict]:
         claim_microtubule(seeds),
         claim_parallel(),
         claim_null(seeds),
+        claim_square_geometry(),
+        claim_square_turn_cost(seeds),
+        claim_square_visibility(seeds),
+        claim_lattice_comparison(seeds),
+        claim_square_decoherence(seeds),
+        claim_square_null(seeds),
     ]
 
 
 def repeat_headline(seeds=SECOND_SEEDS) -> dict:
-    """Repeat the headline sweeps (claims 3 and 4) on a second seed
-    set, for mean and spread against the frozen-seed run."""
+    """Repeat the headline sweeps (claims 3 and 4, and square claims
+    10 and 12) on a second seed set, for mean and spread against the
+    frozen-seed run."""
     return {"seeds": list(seeds),
             "visibility": claim_visibility(seeds),
-            "decoherence": claim_decoherence(seeds)}
+            "decoherence": claim_decoherence(seeds),
+            "square_visibility": claim_square_visibility(seeds),
+            "square_decoherence": claim_square_decoherence(seeds)}
 
 
 def report(results: list[dict], repeat: dict | None = None) -> str:
@@ -390,6 +608,45 @@ def report(results: list[dict], repeat: dict | None = None) -> str:
                          f"shuffled turn-count ratio of means = "
                          f"{r['shuffled_ratio']:.4f} "
                          f"(bar [{r['bar_shuffle'][0]}, {r['bar_shuffle'][1]}])")
+        elif r["id"] == "(8)":
+            failed = [k for k, v in r["checks"].items() if not v]
+            lines.append(f"(8) square-geometry: {r['verdict']} -- "
+                         f"{'all 7 checks exact' if not failed else 'FAILED: ' + ', '.join(failed)} "
+                         f"(perimeter square {r['perimeter_square']:.4f}, "
+                         f"hex {r['perimeter_hexagon']:.4f})")
+        elif r["id"] == "(9)":
+            lines.append(f"(9) square-turn-cost: {r['verdict']} -- slope "
+                         f"{r['slope']:.4f}, expected log(0.8) = {r['expected_slope']:.4f}, "
+                         f"R^2 = {r['r2']:.4f} (bars |slope - expected| <= {r['bar_slope_tol']}, R^2 >= {r['bar_r2']})")
+        elif r["id"] == "(10)":
+            lines.append(f"(10) square-visibility: {r['verdict']} -- curve dm 0..4: "
+                         + ", ".join(f"{v:.3f}" for v in r["curve_dm0_to_4"])
+                         + f" (falling 0..2: {r['falling_dm0_to_2']}, rising 2..4: {r['rising_dm2_to_4']}); "
+                         f"V(dm=2) = {r['v_dm2']:.4f} (bar <= {r['bar_v2_max']}); "
+                         f"|V(dm=4) - 1| = {abs(r['curve_dm0_to_4'][4] - 1.0):.2e} (bar <= {r['bar_return_tol']:.0e})")
+        elif r["id"] == "(11)":
+            lines.append(f"(11) lattice-comparison: {r['verdict']} -- "
+                         f"argmin square = {r['argmin_square']} (curve: "
+                         + ", ".join(f"{v:.3f}" for v in r["square_curve"])
+                         + f"), argmin honeycomb = {r['argmin_honeycomb']} (curve: "
+                         + ", ".join(f"{v:.3f}" for v in r["honeycomb_curve"])
+                         + f"); V square return dm=4 = {r['v_square_return_dm4']:.4f}, "
+                         f"V honeycomb return dm=6 = {r['v_honeycomb_return_dm6']:.4f} "
+                         f"(bar |V - 1| <= {r['bar_return_tol']:.0e})")
+        elif r["id"] == "(12)":
+            lines.append(f"(12) square-decoherence: {r['verdict']} -- mean V by sigma: "
+                         + ", ".join(f"{s}:{v:.3f}" for s, v in
+                                     zip(r["sweep"]["sigmas"], r["sweep"]["mean_v"]))
+                         + f"; V(0.5) = {r['v_sigma_0.5']:.4f} (bar <= {r['bar_v05']}, "
+                         f"drop from V(0) = {r['v_sigma_0'] - r['v_sigma_0.5']:.4f}, bar >= {r['bar_drop']}); "
+                         f"V(1.0) = {r['v_sigma_1.0']:.4f} (plateau band {r['bar_plateau']})")
+        elif r["id"] == "(13)":
+            lines.append(f"(13) square-null-control: {r['verdict']} -- random-phase mean V = "
+                         f"{r['mean_null_v']:.4f} (bar < {r['bar_null_v']}; "
+                         f"max single draw {r['max_single_draw_v']:.4f}); "
+                         f"shuffled square turn-count ratio of means = "
+                         f"{r['shuffled_ratio']:.4f} "
+                         f"(bar [{r['bar_shuffle'][0]}, {r['bar_shuffle'][1]}])")
     n_pass = sum(1 for r in results if r["verdict"] == "PASS")
     lines.append("")
     if repeat is not None:
@@ -402,6 +659,14 @@ def report(results: list[dict], repeat: dict | None = None) -> str:
         lines.append(f"  decoherence: {rd['verdict']} -- mean V by sigma: "
                      + ", ".join(f"{s}:{v:.3f}" for s, v in
                                  zip(rd["sweep"]["sigmas"], rd["sweep"]["mean_v"])))
+        rsv = repeat["square_visibility"]
+        rsd = repeat["square_decoherence"]
+        lines.append(f"  square-visibility: {rsv['verdict']} -- curve dm 0..4: "
+                     + ", ".join(f"{v:.3f}" for v in rsv["curve_dm0_to_4"])
+                     + f"; V(dm=2) = {rsv['v_dm2']:.4f}")
+        lines.append(f"  square-decoherence: {rsd['verdict']} -- mean V by sigma: "
+                     + ", ".join(f"{s}:{v:.3f}" for s, v in
+                                 zip(rsd["sweep"]["sigmas"], rsd["sweep"]["mean_v"])))
         lines.append("")
     lines.append(f"{n_pass}/{len(results)} claims pass. Classical wave toy. "
                  "No claim about consciousness, Orch OR, or coherence in a "
