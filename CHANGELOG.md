@@ -43,7 +43,7 @@ exactly at the default tau = 0.8.
   honeycomb V_min 0.3984 / 0.2034 / 0.0773 (spreads 0.0351,
   0.0395, 0.0320), tau square V_min 0.2860 / 0.1494 / 0.0646
   (spreads 0.0380, 0.0401, 0.0235); argmins stay put at every
-  tau; tau decoherence V(0.5) = 0.645 (spread 0.0004). V_min at
+  tau; tau decoherence V(0.5) = 0.645 (spread 0.0006). V_min at
   tau = 0.95 is a near-cancellation and the least stable number
   in the package (frozen-seed values sit above the analytic ones,
   second-seed values higher still); the verdicts are unchanged

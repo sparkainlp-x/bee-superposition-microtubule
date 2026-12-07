@@ -116,7 +116,7 @@ height h = 0.5, barrier width w = 6 links, path length 6 steps.
 
 ### Second-seed repeat (headline sweeps, seeds {43, 8, 1235, 2027, 2719})
 
-- Visibility: **PASS** — gap 0.1203 (frozen-seed gap 0.1233, spread 0.0030); curve 1.000, 0.868, 0.517, 0.203, 0.548, 0.880.
+- Visibility: **PASS** — gap 0.1203 (frozen-seed gap 0.1233, spread 0.0030); curve 1.000, 0.867, 0.517, 0.203, 0.548, 0.880.
 - Decoherence: **PASS** — mean V = 1.000, 0.985, 0.871, 0.724, 0.637 (frozen-seed V(0.5) 0.7238, spread 0.0000 at sigma = 0.5).
 
 ## Measured claims (v0.1.1) — the square-lattice test
@@ -160,9 +160,9 @@ passing, reproduced exactly at the default tau = 0.8).
 
 ### Second-seed repeat (tau headline sweeps, seeds {43, 8, 1235, 2027, 2719})
 
-- Tau honeycomb visibility: **PASS** — V_min per tau 0.3984 / 0.2034 / 0.0773 (frozen-seed 0.3633 / 0.1639 / 0.0453; spreads 0.0351, 0.0395, 0.0320); argmins 3 at every tau; gaps 0.1950 and 0.1261, still above the bars.
+- Tau honeycomb visibility: **PASS** — V_min per tau 0.3984 / 0.2034 / 0.0773 (frozen-seed 0.3633 / 0.1639 / 0.0453; spreads 0.0351, 0.0395, 0.0320); argmins 3 at every tau; gaps 0.1951 and 0.1260, still above the bars.
 - Tau square visibility: **PASS** — V_min per tau 0.2860 / 0.1494 / 0.0646 (frozen-seed 0.2480 / 0.1093 / 0.0411; spreads 0.0380, 0.0401, 0.0235); argmins 2 at every tau; gaps 0.1366 and 0.0848, still above the bars.
-- Tau decoherence: **PASS** — mean V = 0.707, 0.697, 0.651, 0.645, 0.637 (frozen-seed V(0.5) 0.6446, spread 0.0004).
+- Tau decoherence: **PASS** — mean V = 0.707, 0.697, 0.651, 0.645, 0.637 (frozen-seed V(0.5) 0.6446, spread 0.0006).
 - Note: V_min is a near-cancellation, so disorder lifts it above the analytic value on every seed (frozen-seed honeycomb tau = 0.95: 0.0453 vs analytic 0.0385; square tau = 0.95: 0.0411 vs analytic 0.0256) and the second-seed values sit higher still. The verdicts are unchanged — the bands and gap bars were set wide enough to hold this — but V_min at tau = 0.95 is the least stable number in the package, reported, not hidden.
 
 ## The reading in one sentence (v0.1.2)
