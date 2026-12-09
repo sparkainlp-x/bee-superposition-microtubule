@@ -8,7 +8,12 @@ the phase rule (the wrap moves with the lattice angle: minimum at
 dm = 2, return at dm = 4, vs 3 and 6 on the honeycomb); v0.1.2 sweeps
 the turn cost tau in {0.6, 0.8, 0.95} on both lattices and separates
 the two jobs of a turn -- the visibility minimum stays put (dm = 3
-honeycomb, dm = 2 square) while its depth moves with tau.
+honeycomb, dm = 2 square) while its depth moves with tau; v0.1.3
+sweeps the barrier height h in {0.0, 0.25, 0.5, 0.75} on both
+lattices -- the minimum stays put AND its depth stays put (V_min is
+h-invariant, because (1 - h)^w is common to both paths and cancels
+in the visibility ratio) while absolute transmission falls as
+(1 - h)^6.
 
 CLASSICAL wave toy, stdlib only. Complex amplitudes are a model,
 not quantum mechanics. No claim about consciousness, Orch OR, or

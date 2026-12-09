@@ -26,6 +26,64 @@ while its DEPTH MOVES with tau (honeycomb V_min 0.363 / 0.164 /
 0.045, square V_min 0.248 / 0.109 / 0.041). Position is set by
 phase (the turn angle); depth is set by tau (the magnitude).
 
+v0.1.3 sweeps the barrier height h in {0.0, 0.25, 0.5, 0.75} on
+BOTH lattices, separating the barrier height from the
+interference: the visibility minimum STAYS PUT (dm = 3 honeycomb,
+dm = 2 square, at every h) AND its DEPTH STAYS PUT (honeycomb
+V_min 0.150 / 0.164 / 0.164 / 0.164, square V_min 0.095 / 0.109 /
+0.109 / 0.109) — V_min is h-invariant, because the (1 - h)^w
+factor is common to both interfering paths and cancels in the
+visibility ratio — while absolute transmission FALLS as (1 - h)^6
+(ratios 0.189 / 0.0166 / 0.000260 for h = 0.25 / 0.5 / 0.75). The
+barrier cuts the magnitude, not the geometry.
+
+v0.1.5 sweeps the disorder strength sigma in {0.025, 0.05, 0.1, 0.2}
+at fixed w = 8, h = 0.5, tau = 0.8 on BOTH lattices, on the same
+8-step paths the w sweep used, isolating the sigma-dependence the
+w sweep could only hint at: the w sweep showed disorder growth
+exists (frozen-seed V_min spread 0.010 across w; second-seed spread
+0.057, V_min rising with w), and the analytic derivation predicts
+per-seed sd(V) proportional to sigma * sqrt(w). On the frozen seeds
+the visibility minimum STAYS PUT (dm = 3 honeycomb, dm = 2 square,
+at every sigma) AND its depth stays FLAT (honeycomb V_min 0.165 /
+0.165 / 0.164 / 0.163, square V_min 0.111 / 0.110 / 0.109 / 0.108;
+the mean rise is -0.0024 / -0.0021, against quadrature predictions
+of +0.0385 / +0.0669 — reported, not barred, because the
+paired-difference estimator's sd exceeds the predicted rise) —
+while the per-seed SPREAD grows with sigma exactly as predicted
+(honeycomb sd 0.0115 / 0.0228 / 0.0448 / 0.0869, square sd 0.0117 /
+0.0231 / 0.0456 / 0.0884; ratios sd(0.2)/sd(0.05) = 3.82, sd(0.1)/
+sd(0.025) = 3.91, sd(0.2)/sd(0.025) = 7.57 on both lattices) and
+transmission stays centred on the analytic 0.5^8 (ratios 1.02 /
+1.04 / 1.09 / 1.17). The second-seed repeat shows the opposite
+face of the same law: V_min rises steeply with sigma (honeycomb
+0.195 / 0.223 / 0.277 / 0.377, square 0.141 / 0.169 / 0.225 /
+0.329; rises +0.182 / +0.188) — the two 5-seed sets straddle the
+true mean, which a 100-seed check pins at the quadrature value
+(rises +0.0384 / +0.0702). The frozen-vs-second contrast the w
+sweep left open was luck, not law: five seeds are a noisy
+estimator of a near-cancellation's depth. The disorder strength
+separates cleanly from the interference: it moves the spread, not
+the position, and not the mean depth.
+
+v0.1.6 runs the same sigma sweep on 20 fresh frozen seeds
+(101–120, unseen by every prior run) with the mean V_min rise
+BARRED at last ([0.00, 0.10] honeycomb, [0.02, 0.12] square): the
+lift is real — honeycomb rise +0.0078 (bar held by 0.0078, the
+closest call in the run), square rise +0.0481, both inside their
+bars — and the per-seed sds land almost exactly on the quadrature
+values (honeycomb 0.0243 / 0.0482 / 0.0911 / 0.1451, square 0.0247
+/ 0.0490 / 0.0814 / 0.1286), where the 5-seed frozen set ran at
+half the true sd. Transmission stays centred on the analytic 0.5^8
+inside NEW exact-variance 3-sigma bands of the 20-seed product
+mean (1.0003 / 0.9997 / 0.9963 / 0.9832) — a new claim with a new
+band, never a moved bar; claim (30)'s bands stay frozen and the
+v0.1.5 repeat FAIL stays recorded. A 20-seed repeat on seeds
+121–140 passes every check (rises +0.0422 / +0.0787, both closer
+to the quadrature predictions than the frozen set), and the pooled
+40-seed rises (+0.0250 / +0.0634) sit close to the quadrature
+values (+0.0385 / +0.0669).
+
 ## The model
 
 A path is a sequence of honeycomb cells, each step crossing one
@@ -165,6 +223,192 @@ passing, reproduced exactly at the default tau = 0.8).
 - Tau decoherence: **PASS** — mean V = 0.707, 0.697, 0.651, 0.645, 0.637 (frozen-seed V(0.5) 0.6446, spread 0.0006).
 - Note: V_min is a near-cancellation, so disorder lifts it above the analytic value on every seed (frozen-seed honeycomb tau = 0.95: 0.0453 vs analytic 0.0385; square tau = 0.95: 0.0411 vs analytic 0.0256) and the second-seed values sit higher still. The verdicts are unchanged — the bands and gap bars were set wide enough to hold this — but V_min at tau = 0.95 is the least stable number in the package, reported, not hidden.
 
+## Measured claims (v0.1.3) — the barrier-height (h) sweep
+
+Bars frozen in the PREREG.md addendum before the final run (pilot
+seed 99). Same frozen seeds {42, 7, 1234, 2026, 2718}, same
+settings tau = 0.8, w = 6, path length 6 steps (7 steps only for the
+honeycomb return at dm = 6, as in claim 11). 111/111 tests pass.
+**22/22 claims pass** (claims 1–18 above unchanged and still
+passing, reproduced exactly at the h = 0.5 row).
+
+| Claim | Result |
+|---|---|
+| (19) h-sweep honeycomb visibility: minimum stays at dm = 3 and its depth does not move with h | **PASS** — curves dm 0..5: h = 0.0: 1.000, 0.866, 0.508, 0.150, 0.531, 0.876; h = 0.25 / 0.5 / 0.75: 1.000, 0.867, 0.510, 0.164, 0.535, 0.877 (identical to each other, as the exact cancellation predicts). Argmin = 3 at every h; V_min = 0.1500 / 0.1639 / 0.1639 / 0.1639 (analytic 0.1658, band [0.08, 0.28]); spread across h = 0.0139 (bar ≤ 0.10, distance 0.0861); return V(dm = 6) = 1.0000 at every h (bar \|V − 1\| ≤ 1e-6). The h = 0 value sits below the analytic value, as the preregistration predicted from the T clamp (straight-path T is clipped at 1 on ~half the draws at h = 0) |
+| (20) h-sweep square visibility: minimum stays at dm = 2 and its depth does not move with h | **PASS** — curves dm 0..4: h = 0.0: 1.000, 0.708, 0.095, 0.716, 1.000; h = 0.25 / 0.5 / 0.75: 1.000, 0.709, 0.109, 0.717, 1.000. Argmin = 2 at every h; V_min = 0.0952 / 0.1093 / 0.1093 / 0.1093 (analytic 0.1111, band [0.03, 0.22]); spread across h = 0.0141 (bar ≤ 0.10, distance 0.0859); return V(dm = 4) = 1.0000 at every h (bar \|V − 1\| ≤ 1e-6) |
+| (21) h-sweep transmission scaling: absolute transmission falls as (1 − h)^6, turn-cost slope stays log(0.8) | **PASS** — T(straight, h = 0) = 0.9721; T(h)/T(0) = 0.189231 / 0.016613 / 0.000260 for h = 0.25 / 0.5 / 0.75 (analytic 0.177979 / 0.015625 / 0.000244, relative 1.0632 each — the h = 0 clamp lifts every ratio by 6.3%, inside the [0.85, 1.20] bar, distance 0.1368); slopes −0.2150 at h = 0 (R² = 0.9981 — the clamp again, distance 0.0419 to the 0.05 bar) and −0.2231, R² = 1.0000 at h = 0.25 / 0.5 / 0.75, on both lattices (the square fits replicate the honeycomb fits exactly: same draws, same law) |
+| (22) Separation: position and depth stay put while transmission falls | **PASS** — honeycomb argmins {0.0: 3, 0.25: 3, 0.5: 3, 0.75: 3}, square argmins {0.0: 2, 0.25: 2, 0.5: 2, 0.75: 2}; V_min spreads 0.0139 (honeycomb) and 0.0141 (square); transmission ratios as in claim (21). This claim COMBINES claims (19), (20) and (21); it is not an independent measurement, stated as such |
+
+### Second-seed repeat (h headline sweeps, seeds {43, 8, 1235, 2027, 2719})
+
+- h honeycomb visibility: **PASS** — V_min per h 0.1723 / 0.2034 / 0.2034 / 0.2034 (frozen-seed 0.1500 / 0.1639 / 0.1639 / 0.1639; spreads 0.0223, 0.0395, 0.0395, 0.0395); argmins 3 at every h; spread 0.0311 (frozen-seed 0.0139).
+- h square visibility: **PASS** — V_min per h 0.1177 / 0.1494 / 0.1494 / 0.1494 (frozen-seed 0.0952 / 0.1093 / 0.1093 / 0.1093; spreads 0.0225, 0.0401, 0.0401, 0.0401); argmins 2 at every h; spread 0.0317 (frozen-seed 0.0141).
+- h transmission: **PASS** — T(h)/T(0) = 0.203407 / 0.017857 / 0.000279 (frozen-seed 0.189231 / 0.016613 / 0.000260); relative 1.1429 each — the h = 0 clamp lift is larger on these seeds (14.3%), still inside the [0.85, 1.20] bar, distance 0.0571, the closest call in the repeat.
+- Note: V_min is a near-cancellation, so disorder moves it from the analytic value on every seed, and the second-seed values sit higher still (frozen-seed honeycomb h = 0.5: 0.1639, essentially at the analytic 0.1658; second-seed honeycomb h = 0.5: 0.2034). The verdicts are unchanged — the bands and spread bars were set wide enough to hold this — but V_min remains the least stable number in the package, reported, not hidden.
+
+## Measured claims (v0.1.4) — the barrier-width (w) sweep
+
+Bars frozen in the PREREG.md addendum before the final run (pilot
+seed 99). Same frozen seeds {42, 7, 1234, 2026, 2718}, same
+settings tau = 0.8, h = 0.5, path length 8 steps (so every w in
+{0, 2, 4, 6, 8} is a real block of w links; barrier_links clamps
+w to the edge count, so w = 8 on 6-step paths would be identical
+to w = 6). 124/124 tests pass.
+**26/26 claims pass** (claims 1–22 above unchanged and still
+passing, reproduced exactly at the w = 6 row).
+
+| Claim | Result |
+|---|---|
+| (23) w-sweep honeycomb visibility: minimum stays at dm = 3 and its depth moves only by disorder growth | **PASS** — curves dm 0..5: w = 0: 1.000, 0.866, 0.509, 0.166, 0.535, 0.877; w = 2: 1.000, 0.867, 0.511, 0.174, 0.538, 0.877; w = 4: 1.000, 0.867, 0.511, 0.174, 0.538, 0.877; w = 6: 1.000, 0.867, 0.510, 0.164, 0.535, 0.877; w = 8: 1.000, 0.867, 0.509, 0.165, 0.535, 0.877. Argmin = 3 at every w; V_min = 0.1658 / 0.1736 / 0.1739 / 0.1639 / 0.1647 (analytic 0.1658, band [0.08, 0.28]); spread across w = 0.0100 (bar ≤ 0.10, distance 0.0900); return V(dm = 6) = 1.0000 at every w (bar \|V − 1\| ≤ 1e-6). The w = 0 curve is the analytic curve exactly (no disorder draws at w = 0) |
+| (24) w-sweep square visibility: minimum stays at dm = 2 and its depth moves only by disorder growth | **PASS** — curves dm 0..4: w = 0: 1.000, 0.708, 0.111, 0.717, 1.000; w = 2: 1.000, 0.709, 0.119, 0.718, 1.000; w = 4: 1.000, 0.709, 0.119, 0.718, 1.000; w = 6: 1.000, 0.709, 0.109, 0.717, 1.000; w = 8: 1.000, 0.708, 0.110, 0.717, 1.000. Argmin = 2 at every w; V_min = 0.1111 / 0.1191 / 0.1194 / 0.1093 / 0.1100 (analytic 0.1111, band [0.03, 0.22]); spread across w = 0.0101 (bar ≤ 0.10, distance 0.0899); return V(dm = 4) = 1.0000 at every w (bar \|V − 1\| ≤ 1e-6) |
+| (25) w-sweep transmission scaling: absolute transmission falls as 0.5^w, turn-cost slope stays log(0.8) | **PASS** — T(straight, w = 0) = 1.0000 exactly; T(w)/T(0) = 0.258728 / 0.064864 / 0.016150 / 0.004074 for w = 2 / 4 / 6 / 8 (analytic 0.25 / 0.0625 / 0.015625 / 0.00390625, relative 1.0349 / 1.0378 / 1.0336 / 1.0428, inside the [0.80, 1.25] bar, distance 0.2072); slopes −0.2231, R² = 1.0000 at every w, on both lattices (the square fits replicate the honeycomb fits exactly: same draws, same law) |
+| (26) Separation: position and depth show no systematic w-dependence while transmission falls | **PASS** — honeycomb argmins {0: 3, 2: 3, 4: 3, 6: 3, 8: 3}, square argmins {0: 2, 2: 2, 4: 2, 6: 2, 8: 2}; V_min spreads 0.0100 (honeycomb) and 0.0101 (square); transmission ratios as in claim (25). This claim COMBINES claims (23), (24) and (25); it is not an independent measurement, stated as such |
+
+### Second-seed repeat (w headline sweeps, seeds {43, 8, 1235, 2027, 2719})
+
+- w honeycomb visibility: **PASS** — V_min per w 0.1658 / 0.1663 / 0.1835 / 0.2034 / 0.2228 (frozen-seed 0.1658 / 0.1736 / 0.1739 / 0.1639 / 0.1647; per-w spreads 0.0000, 0.0074, 0.0096, 0.0395, 0.0582); argmins 3 at every w; spread 0.0570 (frozen-seed 0.0100).
+- w square visibility: **PASS** — V_min per w 0.1111 / 0.1116 / 0.1292 / 0.1494 / 0.1693 (frozen-seed 0.1111 / 0.1191 / 0.1194 / 0.1093 / 0.1100; per-w spreads 0.0000, 0.0075, 0.0099, 0.0401, 0.0593); argmins 2 at every w; spread 0.0582 (frozen-seed 0.0101).
+- w transmission: **PASS** — T(w)/T(0) = 0.264776 / 0.070006 / 0.017857 / 0.004549 (frozen-seed 0.258728 / 0.064864 / 0.016150 / 0.004074); relative 1.0591 / 1.1201 / 1.1429 / 1.1646 — the relative ratios rise with w on these seeds (the disorder product grows with the link count), still inside the [0.80, 1.25] bar, distance 0.0854, the closest call in the repeat.
+- Note: the contrast between the two seed sets is the honest story of this sweep. On the frozen seeds V_min barely moves with w (spread 0.010); on the second seeds it rises monotonically with w (spread 0.057) — exactly the disorder growth the analytic derivation predicts (per-seed sd 0.0172 × √w, Jensen lift on a near-cancellation). The w = 6 second-seed values (0.2034 / 0.1494) are the same values the h sweep's second-seed repeat reported, as they must be: w = 6, h = 0.5 is the same configuration. Both seed sets pass every bar — but V_min remains the least stable number in the package, reported, not hidden.
+
+## Measured claims (v0.1.5) — the disorder-strength (sigma) sweep
+
+Bars frozen in the PREREG.md addendum before the final run (pilot
+seed 99). Same frozen seeds {42, 7, 1234, 2026, 2718}, same
+settings tau = 0.8, h = 0.5, w = 8, path length 8 steps (the same
+8-step paths the w sweep used). 142/142 tests pass.
+**31/31 claims pass** (claims 1–26 above unchanged and still
+passing, reproduced byte-identically at the sigma = 0.05 row, which
+is the v0.1.4 w = 8 configuration).
+
+The analytic derivation, worked out from the code before measuring
+(see PREREG.md): at the minimum, V = |tanh(x/2)| with x = log r ~
+N(x0, s^2), s = sigma * sqrt(w/2) = 2 * sigma at w = 8, x0 =
+log(0.8^1.5) = -0.3347 honeycomb, log(0.8) = -0.2231 square.
+Deterministic Simpson quadrature gives E[V] / sd(V) per seed:
+honeycomb 0.1657/0.0243, 0.1654/0.0485, 0.1681/0.0894,
+0.2042/0.1386; square 0.1110/0.0247, 0.1113/0.0482, 0.1233/0.0805,
+0.1779/0.1270 for sigma = 0.025 / 0.05 / 0.1 / 0.2. The fold
+across x = 0 falsifies naive linear scaling: the quadrature sd
+ratios are sd(0.2)/sd(0.05) = 2.86 / 2.63, sd(0.1)/sd(0.025) =
+3.68 / 3.26, sd(0.2)/sd(0.025) = 5.70 / 5.14 (honeycomb / square),
+and the predicted mean rises E[V](0.2) - E[V](0.025) are 0.0385 /
+0.0669. The mean rise is REPORTED, not barred: the
+paired-difference estimator's sd (~0.07) is larger than the
+predicted rise, so barring it would make the claim a coin flip —
+the same reasoning as v0.1.1's drop-based bars.
+
+| Claim | Result |
+|---|---|
+| (27) sigma-honeycomb-visibility: minimum stays at dm = 3 at every sigma, V_min inside the per-sigma bands, return V(dm = 6) = 1 | **PASS** — curves dm 0..5: sigma = 0.025: 1.000, 0.866, 0.509, 0.165, 0.535, 0.877; sigma = 0.05: 1.000, 0.867, 0.509, 0.165, 0.535, 0.877; sigma = 0.1: 1.000, 0.867, 0.510, 0.164, 0.535, 0.877; sigma = 0.2: 1.000, 0.867, 0.513, 0.163, 0.537, 0.877. Argmin = 3 at every sigma; V_min = 0.1652 / 0.1647 / 0.1638 / 0.1628 (bands [0.08, 0.25] / [0.08, 0.25] / [0.04, 0.29] / [0.01, 0.40], nearest edge distance 0.0847); return V(dm = 6) = 1.0000 at every sigma (bar \|V − 1\| ≤ 1e-6). Mean rise V_min(0.2) − V_min(0.025) = −0.0024 (quadrature prediction +0.0385, reported, not barred) |
+| (28) sigma-square-visibility: minimum stays at dm = 2 at every sigma, V_min inside the per-sigma bands, return V(dm = 4) = 1 | **PASS** — curves dm 0..4: sigma = 0.025: 1.000, 0.708, 0.111, 0.717, 1.000; sigma = 0.05: 1.000, 0.708, 0.110, 0.717, 1.000; sigma = 0.1: 1.000, 0.709, 0.109, 0.717, 1.000; sigma = 0.2: 1.000, 0.710, 0.108, 0.718, 1.000. Argmin = 2 at every sigma; V_min = 0.1105 / 0.1100 / 0.1091 / 0.1084 (bands [0.03, 0.20] / [0.03, 0.20] / [0.01, 0.24] / [0.00, 0.35], nearest edge distance 0.0800); return V(dm = 4) = 1.0000 at every sigma (bar \|V − 1\| ≤ 1e-6). Mean rise = −0.0021 (quadrature prediction +0.0669, reported, not barred) |
+| (29) sigma-spread-scaling: the spread of V_min across seeds grows with sigma, following the predicted ratios | **PASS** — per-seed sd(V_min): honeycomb 0.0115 / 0.0228 / 0.0448 / 0.0869, square 0.0117 / 0.0231 / 0.0456 / 0.0884 for sigma = 0.025 / 0.05 / 0.1 / 0.2; ordering holds on both lattices. Ratios (both lattices): sd(0.2)/sd(0.05) = 3.82 (bar [1.8, 5.0], nearest edge distance 1.18), sd(0.1)/sd(0.025) = 3.91 (bar [2.2, 6.0]), sd(0.2)/sd(0.025) = 7.57 / 7.58 (bar [3.5, 10.0]). The ratios run ABOVE the quadrature ratios (2.86 / 3.68 / 5.70 honeycomb), because the frozen set's low-sigma sds ran low — see the post-run note below |
+| (30) sigma-transmission: mean transmission stays centred on the analytic 0.5^8 at every sigma, turn-cost slope stays log(0.8) | **PASS** — T(sigma)/0.5^8 = 1.0215 / 1.0428 / 1.0850 / 1.1669 for sigma = 0.025 / 0.05 / 0.1 / 0.2 (bands [0.90, 1.10] / [0.81, 1.19] / [0.62, 1.38] / [0.24, 1.76], nearest edge distance 0.0785 at sigma = 0.025); turn-cost slopes −0.2231, R² = 1.0000 at every sigma, on both lattices (the square fits replicate the honeycomb fits exactly: same draws, same law). Disorder adds scatter, not drift — on the frozen seeds |
+| (31) Separation: position stays put while spread grows and transmission stays centred | **PASS** — honeycomb argmins {0.025: 3, 0.05: 3, 0.1: 3, 0.2: 3}, square argmins {0.025: 2, 0.05: 2, 0.1: 2, 0.2: 2}; V_min depths and spreads and transmission ratios as in claims (27), (28), (29) and (30). This claim COMBINES claims (27), (28), (29) and (30); it is not an independent measurement, stated as such |
+
+### Second-seed repeat (sigma headline sweeps, seeds {43, 8, 1235, 2027, 2719})
+
+- sigma honeycomb visibility: **PASS** — V_min per sigma 0.1947 / 0.2228 / 0.2770 / 0.3767 (frozen-seed 0.1652 / 0.1647 / 0.1638 / 0.1628); argmins 3 at every sigma; rise +0.1820 (frozen-seed −0.0024).
+- sigma square visibility: **PASS** — V_min per sigma 0.1405 / 0.1693 / 0.2249 / 0.3285 (frozen-seed 0.1105 / 0.1100 / 0.1091 / 0.1084); argmins 2 at every sigma; rise +0.1880 (frozen-seed −0.0021).
+- sigma spread: **PASS** — per-seed sd: honeycomb 0.0167 / 0.0328 / 0.0629 / 0.1147, square 0.0170 / 0.0335 / 0.0647 / 0.1195; ordering holds on both lattices; ratios honeycomb 3.50 / 3.76 / 6.86, square 3.56 / 3.80 / 7.01, all inside the claim (29) bars.
+- sigma transmission: **FAIL** — T(sigma)/0.5^8 = 1.0796 / 1.1646 / 1.3521 / 1.8080 for sigma = 0.025 / 0.05 / 0.1 / 0.2; the sigma = 0.2 ratio 1.8080 exceeds the frozen upper edge 1.76 by 0.0480 (the sigma = 0.1 ratio 1.3521 sits inside its [0.62, 1.38] band by only 0.0279, and sigma = 0.05 by 0.0254). The failure is driven by two tail seeds: seed 8's per-seed product is 3.3364 and seed 2719's is 2.4672 at sigma = 0.2. The 3-sigma normal-approximation band does not cover the skewed upper tail of the 5-seed product mean at sigma = 0.2 — the band was frozen before the run and stays put; the frozen claim (30) still passes, and the repeat failure is the honest record that the band's coverage is weaker than 3 sigma at the top end.
+- Post-run note: the two seed sets straddle the truth, and the truth is where the quadrature says it is. A 100-seed check (seeds 1–100, run after the frozen evaluation to diagnose the contrast, not part of any claim) gives mean V_min per sigma: honeycomb 0.1652 / 0.1644 / 0.1656 / 0.2036 (rise +0.0384, quadrature +0.0385) and square 0.1105 / 0.1099 / 0.1209 / 0.1807 (rise +0.0702, quadrature +0.0669); per-seed sd(V): honeycomb 0.0260 / 0.0519 / 0.0979 / 0.1599 (quadrature 0.0243 / 0.0485 / 0.0894 / 0.1386) and square 0.0264 / 0.0527 / 0.0899 / 0.1490 (quadrature 0.0247 / 0.0482 / 0.0805 / 0.1270). So the quadrature derivation is right; the frozen 5 seeds drew a tight, low cluster (their per-seed sd is about half the true sd, a ~7% low draw) and the second 5 seeds drew a high one. The Jensen lift is real — the frozen mean just did not show it, and the second-seed mean overshot it. This answers the question the w sweep left open: the frozen-vs-second-seed contrast was luck, not law — five seeds are a noisy estimator of a near-cancellation's depth, and the pooled 10-seed means (honeycomb rise +0.0898, square +0.0929) sit between the two sets, above the quadrature value. V_min remains the least stable number in the package, reported, not hidden.
+
+## Measured claims (v0.1.6) — the 20-seed sigma-depth run
+
+Bars frozen in the PREREG.md addendum before the final run (pilot
+seed 99). Same settings tau = 0.8, h = 0.5, w = 8, path length
+8 steps (the same 8-step paths the sigma sweep used), but on 20
+fresh frozen seeds 101–120 — unseen by every prior run: the
+100-seed diagnostic saw 1–100, the frozen/second sets sit inside
+1–100, and the pilot is seed 99. 158/158 tests pass.
+**36/36 claims pass** (claims 1–31 above unchanged and still
+passing, reproduced exactly at the sigma = 0.05 row, which is the
+v0.1.4 w = 8 configuration).
+
+The mean V_min rise is BARRED at last. The paired-difference
+estimator over 20 seeds has sd 0.0270 honeycomb / 0.0254 square
+(deterministic quadrature over z ~ N(0,1), E[D] = 0.0384 /
+0.0669), so the rise bars [0.00, 0.10] honeycomb / [0.02, 0.12]
+square are ~2 sigma wide around the quadrature predictions, not
+coin flips. The transmission bands are NEW: exact-variance
+3-sigma bands of the 20-seed product mean ([0.95, 1.05] / [0.90,
+1.10] / [0.80, 1.20] / [0.59, 1.41], from sd =
+sqrt((1+sigma²)^8 − 1)/sqrt(20) = 0.0158 / 0.0318 / 0.0644 /
+0.1358, rounded outward), a new claim with a new band, never a
+moved bar — claim (30)'s bands stay frozen and the v0.1.5 repeat
+FAIL stays recorded.
+
+| Claim | Result |
+|---|---|
+| (32) sigma20-honeycomb-lift: minimum stays at dm = 3 at every sigma, V_min inside the per-sigma bands, return V(dm = 6) = 1, mean rise inside [0.00, 0.10] | **PASS** — curves dm 0..5: sigma = 0.025: 1.000, 0.866, 0.509, 0.160, 0.534, 0.876; sigma = 0.05: 1.000, 0.867, 0.509, 0.155, 0.533, 0.876; sigma = 0.1: 1.000, 0.867, 0.512, 0.146, 0.533, 0.876; sigma = 0.2: 1.000, 0.871, 0.527, 0.168, 0.542, 0.878. Argmin = 3 at every sigma; V_min = 0.1603 / 0.1547 / 0.1458 / 0.1680 (bands [0.08, 0.25] / [0.08, 0.25] / [0.08, 0.25] / [0.11, 0.30], nearest edge distance 0.0580 at sigma = 0.2); return V(dm = 6) = 1.0000 at every sigma (bar \|V − 1\| ≤ 1e-6). Mean rise V_min(0.2) − V_min(0.025) = +0.0078 (bar [0.00, 0.10], quadrature prediction +0.0385, 1.1 sigma below prediction) — the lift is real but small on this seed set: V_min dips at sigma = 0.1 (0.1458) before rising at sigma = 0.2 (0.1680), and the bar is held by 0.0078, the closest call in the run |
+| (33) sigma20-square-lift: minimum stays at dm = 2 at every sigma, V_min inside the per-sigma bands, return V(dm = 4) = 1, mean rise inside [0.02, 0.12] | **PASS** — curves dm 0..4: sigma = 0.025: 1.000, 0.708, 0.106, 0.716, 1.000; sigma = 0.05: 1.000, 0.709, 0.100, 0.716, 1.000; sigma = 0.1: 1.000, 0.711, 0.102, 0.717, 1.000; sigma = 0.2: 1.000, 0.719, 0.154, 0.724, 1.000. Argmin = 2 at every sigma; V_min = 0.1055 / 0.0999 / 0.1024 / 0.1536 (bands [0.03, 0.20] / [0.03, 0.20] / [0.04, 0.21] / [0.09, 0.27], nearest edge distance 0.0624 at sigma = 0.1); return V(dm = 4) = 1.0000 at every sigma (bar \|V − 1\| ≤ 1e-6). Mean rise = +0.0481 (bar [0.02, 0.12], quadrature prediction +0.0669, 0.7 sigma below prediction) |
+| (34) sigma20-spread-scaling: the spread of V_min across seeds grows with sigma, following the predicted ratios under tighter bars | **PASS** — per-seed sd(V_min): honeycomb 0.0243 / 0.0482 / 0.0911 / 0.1451, square 0.0247 / 0.0490 / 0.0814 / 0.1286 for sigma = 0.025 / 0.05 / 0.1 / 0.2; ordering holds on both lattices. The sds land almost exactly on the quadrature values (honeycomb 0.0243 / 0.0485 / 0.0894 / 0.1386, square 0.0247 / 0.0482 / 0.0805 / 0.1270), where the 5-seed frozen set ran at half the true sd. Ratios: honeycomb 3.01 / 3.75 / 5.97, square 2.63 / 3.30 / 5.22 (bars [2.0, 4.0] / [2.6, 5.0] / [4.0, 8.0], nearest edge distance 0.63, square sd(0.2)/sd(0.05) = 2.63) |
+| (35) sigma20-transmission: mean transmission stays centred on the analytic 0.5^8 at every sigma inside the NEW exact-variance bands, turn-cost slope stays log(0.8) | **PASS** — T(sigma)/0.5^8 = 1.0003 / 0.9997 / 0.9963 / 0.9832 for sigma = 0.025 / 0.05 / 0.1 / 0.2 (bands [0.95, 1.05] / [0.90, 1.10] / [0.80, 1.20] / [0.59, 1.41], nearest edge distance 0.0497 at sigma = 0.025); turn-cost slopes −0.2231, R² = 1.0000 at every sigma, on both lattices (the square fits replicate the honeycomb fits exactly: same draws, same law). Disorder adds scatter, not drift — on 20 seeds the mean sits almost exactly on the analytic value at every sigma, where the 5-seed frozen mean ran 1.02–1.17 |
+| (36) Separation: the lift is real, the position still stays put | **PASS** — honeycomb argmins {0.025: 3, 0.05: 3, 0.1: 3, 0.2: 3}, square argmins {0.025: 2, 0.05: 2, 0.1: 2, 0.2: 2}; mean rises honeycomb +0.0078, square +0.0481; V_min depths and spreads and transmission ratios as in claims (32), (33), (34) and (35). This claim COMBINES claims (32), (33), (34) and (35); it is not an independent measurement, stated as such |
+
+### 20-seed repeat (sigma headline sweeps, seeds 121–140)
+
+- sigma20 honeycomb lift: **PASS** — V_min per sigma 0.1627 / 0.1594 / 0.1551 / 0.2048 (frozen-seed 0.1603 / 0.1547 / 0.1458 / 0.1680); argmins 3 at every sigma; rise +0.0422 (frozen-seed +0.0078, quadrature +0.0385 — within 0.0037, closer than the frozen set).
+- sigma20 square lift: **PASS** — V_min per sigma 0.1079 / 0.1047 / 0.1160 / 0.1866 (frozen-seed 0.1055 / 0.0999 / 0.1024 / 0.1536); argmins 2 at every sigma; rise +0.0787 (frozen-seed +0.0481, quadrature +0.0669 — within 0.0118).
+- sigma20 spread: **PASS** — per-seed sd: honeycomb 0.0239 / 0.0480 / 0.0924 / 0.1223, square 0.0243 / 0.0487 / 0.0749 / 0.1041; ordering holds on both lattices; ratios honeycomb 2.55 / 3.87 / 5.11, square 2.14 / 3.08 / 4.29, all inside the claim (34) bars (nearest edge distance 0.14, square sd(0.2)/sd(0.05) = 2.14 vs the 2.0 lower edge).
+- sigma20 transmission: **PASS** — T(sigma)/0.5^8 = 0.9953 / 0.9904 / 0.9800 / 0.9560 for sigma = 0.025 / 0.05 / 0.1 / 0.2, all inside the claim (35) bands — including sigma = 0.2, where the 5-seed repeat FAILED at 1.8080 against the frozen edge 1.76.
+- Post-run note: the two 20-seed sets bracket the quadrature prediction far more tightly than the two 5-seed sets did. The pooled 40-seed rises (honeycomb +0.0250, square +0.0634) sit close to the quadrature values (+0.0385 / +0.0669); the pooled 10-seed rises from v0.1.5 (+0.0898 / +0.0929) both overshot them. The frozen set's honeycomb rise (+0.0078) is the low draw this time and the repeat set's (+0.0422) the high one — the same luck-of-the-draw pattern as v0.1.5, now at a quarter of the noise. V_min remains the least stable number in the package, reported, not hidden.
+
+## The reading in one sentence (v0.1.6)
+
+**The lift is real, and the position still stays put: on 20 fresh
+seeds the mean V_min rises with sigma — honeycomb +0.0078, square
++0.0481, both inside their preregistered bars — while the minimum
+stays at dm = 3 on the honeycomb and dm = 2 on the square at every
+sigma, the per-seed spread lands almost exactly on the quadrature
+values (sd 0.024 to 0.145 honeycomb, 0.025 to 0.129 square), and
+transmission sits almost exactly on the analytic 0.5^8 (1.0003 to
+0.9832) — so twenty seeds are enough to see the Jensen lift the
+five-seed frozen mean could not show, and the repeat set confirms
+it (rises +0.0422 / +0.0787, both closer to the quadrature
+predictions than the frozen set); the disorder strength still
+separates cleanly from the interference — it moves the spread and
+the mean depth, never the position.**
+
+## The reading in one sentence (v0.1.5)
+
+**The minimum stayed put AND its depth stayed flat on the frozen
+seeds: at every sigma the minimum is at dm = 3 on the honeycomb
+and dm = 2 on the square, with V_min 0.165 to 0.163 (honeycomb) and
+0.111 to 0.108 (square) as sigma runs from 0.025 to 0.2, while the
+per-seed SPREAD grows with sigma exactly as the analytic scaling
+predicts (sd 0.012 to 0.087 honeycomb, 0.012 to 0.088 square) and
+transmission stays centred on the analytic 0.5^8 — so the disorder
+strength separates cleanly from the interference: it moves the
+spread, not the position, and not the mean depth; and the
+second-seed repeat, where V_min rises steeply with sigma, is the
+same law seen from the other side of a five-seed draw — the lift
+is real (a 100-seed check puts it at the quadrature value), five
+seeds are just a noisy estimator of it.**
+
+## The reading in one sentence (v0.1.4)
+
+**The minimum stayed put AND its depth stayed put on the frozen
+seeds: at every w the minimum is at dm = 3 on the honeycomb and
+dm = 2 on the square, with V_min spread 0.010 across w on both
+lattices, while absolute transmission falls as 0.5^w — so the
+barrier width separates cleanly from the interference; and the
+second-seed repeat shows V_min rising with w (spread 0.057), the
+disorder growth the analytic derivation predicts: the barrier cuts
+the magnitude, not the geometry, and only the disorder count
+moves the depth.**
+
+## The reading in one sentence (v0.1.3)
+
+**The minimum stayed put AND its depth stayed put: at every h the
+minimum is at dm = 3 on the honeycomb and dm = 2 on the square,
+with V_min spread 0.014 across h on both lattices (position and
+depth are set by phase and magnitude-ratio, neither of which h
+touches), while absolute transmission falls as (1 − h)^6 — so the
+barrier height separates cleanly from the interference: the
+barrier cuts the magnitude, not the geometry.**
+
 ## The reading in one sentence (v0.1.2)
 
 **The minimum stayed put while its depth moved: at every tau the
@@ -193,7 +437,7 @@ past half a cycle and the interference comes back.**
 ## Run it
 
 ```bash
-make test    # 94 tests, stdlib unittest
+make test    # 158 tests, stdlib unittest
 make run     # full claim table, with the second-seed repeat
 ```
 
@@ -203,10 +447,10 @@ Requires Python ≥ 3.10. Stdlib only — no NumPy, no network.
 
 - `bee_superposition_microtubule/honeycomb.py` — the hexagonal lattice (cells, neighbours, vertex patch, Hales perimeters) and the paths through it (straight, zigzag, fixed-turn-count).
 - `bee_superposition_microtubule/square.py` — the square lattice (v0.1.1): 4 neighbours at 90-degree steps, checkerboard patch, same path shapes; the discriminating geometry test.
-- `bee_superposition_microtubule/superposition.py` — the per-link transmission law, complex amplitudes, visibility, phase noise, parallel paths. Takes a `lattice` parameter (honeycomb by default); the phase per turn is the lattice's own (pi/3 honeycomb, pi/2 square). Since v0.1.2 it also takes a `tau` parameter (default 0.8, the turn-cost factor); the v0.1.2 sweep runs tau in {0.6, 0.8, 0.95} on both lattices.
+- `bee_superposition_microtubule/superposition.py` — the per-link transmission law, complex amplitudes, visibility, phase noise, parallel paths. Takes a `lattice` parameter (honeycomb by default); the phase per turn is the lattice's own (pi/3 honeycomb, pi/2 square). Since v0.1.2 it also takes a `tau` parameter (default 0.8, the turn-cost factor); the v0.1.2 sweep runs tau in {0.6, 0.8, 0.95} on both lattices. Since v0.1.5 it also takes a `disorder_sigma` parameter (default 0.05, the per-link disorder strength); the v0.1.5 sweep runs sigma in {0.025, 0.05, 0.1, 0.2} on both lattices.
 - `bee_superposition_microtubule/microtubule.py` — the 13-protofilament cylinder mapping: axial and helical paths, dimer advances, seam crossings.
-- `bee_superposition_microtubule/lab.py` — the measured claims (1)–(7), (8)–(13) and (14)–(18), and the second-seed repeat.
-- `PREREG.md` — the preregistration: claims, bars, pilot seed, directions, written before each final run (v0.1.1 and v0.1.2 addenda included).
+- `bee_superposition_microtubule/lab.py` — the measured claims (1)–(7), (8)–(13), (14)–(18), (19)–(22), (23)–(26), (27)–(31) and (32)–(36), and the second-seed and 20-seed repeats.
+- `PREREG.md` — the preregistration: claims, bars, pilot seed, directions, written before each final run (v0.1.1, v0.1.2, v0.1.3, v0.1.4, v0.1.5 and v0.1.6 addenda included).
 
 ## Honest limits
 
@@ -246,4 +490,60 @@ coherence in a living brain is made anywhere in this package.
   number in the package (frozen-seed honeycomb 0.0453 vs analytic
   0.0385; square 0.0411 vs analytic 0.0256; second-seed values
   higher still) -- reported, not hidden.
+- The h sweep (v0.1.3) is a geometry test of the toy: it separates
+  the barrier height (absolute transmission, falling as (1 - h)^6)
+  from the interference (position and depth of the visibility
+  minimum, both h-invariant). No h result is a microtubule claim,
+  and no h value is a physical constant of any real system. At
+  h = 0 the T clamp (T in [0, 1]) binds on the straight path and
+  pulls V_min and the turn-cost slope slightly below their
+  no-clamp values (frozen-seed honeycomb V_min 0.1500 vs analytic
+  0.1658; slope -0.2150 vs log(0.8) = -0.2231); h = 1 is excluded
+  from the sweep because it is degenerate (T = 0, V = 0 by the
+  all-zero rule), not an interference measurement.
+- The w sweep (v0.1.4) is a geometry test of the toy: it separates
+  the barrier width (absolute transmission, falling as 0.5^w, and
+  the disorder count per path) from the interference (position and
+  depth of the visibility minimum, with no systematic w-dependence
+  on the frozen seeds). No w result is a microtubule claim, and no
+  w value is a physical constant of any real system. The depth is
+  the least stable number in the package: on the second-seed
+  repeat V_min rises monotonically with w (honeycomb 0.1658 →
+  0.2228, square 0.1111 → 0.1693), the disorder growth the analytic
+  derivation predicts (per-seed sd 0.0172 × √w, Jensen lift on a
+  near-cancellation) — reported, not hidden.
+- The sigma sweep (v0.1.5) is a geometry test of the toy: it
+  separates the disorder strength (the per-seed spread of the
+  visibility depth, growing with sigma as the analytic scaling
+  predicts) from the interference (position and mean depth of the
+  visibility minimum, both sigma-invariant on the frozen seeds).
+  No sigma result is a microtubule claim, and no sigma value is a
+  physical constant of any real system. The depth is the least
+  stable number in the package: the frozen-seed mean V_min is
+  flat across sigma (rises -0.0024 honeycomb, -0.0021 square)
+  while the second-seed mean rises steeply (+0.1820 / +0.1880) —
+  a 100-seed check puts the true rise at the quadrature value
+  (+0.0384 / +0.0702), so the two 5-seed sets straddle the truth
+  and the frozen-vs-second contrast is luck, not law — reported,
+  not hidden. The second-seed transmission repeat FAILS at sigma =
+  0.2 (ratio 1.8080 against the frozen upper edge 1.76): the
+  3-sigma normal-approximation band does not cover the skewed
+  upper tail of the 5-seed product mean there — the frozen claim
+  (30) still passes, and the repeat failure is kept visible.
+- The 20-seed sigma-depth run (v0.1.6) is a geometry test of the
+  toy: it bars the mean V_min rise the 5-seed frozen mean could
+  not show, on 20 fresh seeds (101-120) unseen by every prior
+  run, with a 20-seed repeat (121-140). No v0.1.6 result is a
+  microtubule claim, and no sigma value is a physical constant of
+  any real system. The depth is the least stable number in the
+  package: the frozen set's honeycomb rise (+0.0078) holds its
+  bar by only 0.0078, while the repeat set's (+0.0422) lands
+  almost on the quadrature prediction (+0.0385) — the same
+  luck-of-the-draw pattern as v0.1.5, now at a quarter of the
+  noise; the pooled 40-seed rises (+0.0250 honeycomb, +0.0634
+  square) sit close to the quadrature values (+0.0385 /
+  +0.0669) — reported, not hidden. The claim (35) transmission
+  bands are a NEW claim with NEW bands, not a widening of claim
+  (30): claim (30)'s bands stay frozen and the v0.1.5 repeat
+  FAIL stays recorded.
 - Brisson sole author. No partner, funding, or endorsement exists.

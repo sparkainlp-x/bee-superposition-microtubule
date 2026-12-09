@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import sys
 
-from .lab import evaluate_all, repeat_headline, report
+from .lab import evaluate_all, repeat_20seeds, repeat_headline, report
 
 
 def main(argv: list[str] | None = None) -> int:
     results = evaluate_all()
     repeat = repeat_headline()
-    print(report(results, repeat=repeat))
+    repeat20 = repeat_20seeds()
+    print(report(results, repeat=repeat, repeat20=repeat20))
     return 0
 
 

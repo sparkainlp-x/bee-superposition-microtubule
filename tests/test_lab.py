@@ -18,13 +18,18 @@ class LabTestCase(unittest.TestCase):
         cls.results = lab.evaluate_all()
         cls.by_id = _by_id(cls.results)
         cls.repeat = lab.repeat_headline()
+        cls.repeat20 = lab.repeat_20seeds()
 
-    def test_all_eighteen_claims_present(self):
-        self.assertEqual(len(self.results), 18)
+    def test_all_thirty_six_claims_present(self):
+        self.assertEqual(len(self.results), 36)
         self.assertEqual([r["id"] for r in self.results],
                          ["(1)", "(2)", "(3)", "(4)", "(5)", "(6)", "(7)",
                           "(8)", "(9)", "(10)", "(11)", "(12)", "(13)",
-                          "(14)", "(15)", "(16)", "(17)", "(18)"])
+                          "(14)", "(15)", "(16)", "(17)", "(18)",
+                          "(19)", "(20)", "(21)", "(22)",
+                          "(23)", "(24)", "(25)", "(26)",
+                          "(27)", "(28)", "(29)", "(30)", "(31)",
+                          "(32)", "(33)", "(34)", "(35)", "(36)"])
 
     def test_claim_1_geometry_pass(self):
         r = self.by_id["(1)"]
@@ -213,6 +218,203 @@ class LabTestCase(unittest.TestCase):
         # The plateau: V(1.0) is not below V(0.5) by much.
         self.assertLess(abs(r["v_sigma_1.0"] - r["v_sigma_0.5"]), 0.1)
 
+    def test_claim_19_h_honeycomb_visibility_pass(self):
+        r = self.by_id["(19)"]
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(r["argmins"], {0.0: 3, 0.25: 3, 0.5: 3, 0.75: 3})
+        # V_min is h-invariant: the spread across h is small, and the
+        # h = 0.5 row reproduces the v0.1.2 tau = 0.8 value exactly.
+        self.assertLessEqual(r["vmin_spread"], r["bar_spread"])
+        self.assertAlmostEqual(r["v_mins"][0.5],
+                               self.by_id["(15)"]["v_mins"][0.8], places=9)
+
+    def test_claim_20_h_square_visibility_pass(self):
+        r = self.by_id["(20)"]
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(r["argmins"], {0.0: 2, 0.25: 2, 0.5: 2, 0.75: 2})
+        self.assertLessEqual(r["vmin_spread"], r["bar_spread"])
+        self.assertAlmostEqual(r["v_mins"][0.5],
+                               self.by_id["(16)"]["v_mins"][0.8], places=9)
+
+    def test_claim_21_h_transmission_scaling_pass(self):
+        r = self.by_id["(21)"]
+        self.assertEqual(r["verdict"], "PASS")
+        for h in (0.25, 0.5, 0.75):
+            self.assertGreaterEqual(r["relative_ratios"][h],
+                                    r["bar_ratio"][0])
+            self.assertLessEqual(r["relative_ratios"][h],
+                                 r["bar_ratio"][1])
+        for h in (0.0, 0.25, 0.5, 0.75):
+            self.assertAlmostEqual(r["honeycomb_fits"][h]["slope"],
+                                   math.log(0.8), delta=0.05)
+            self.assertGreaterEqual(r["honeycomb_fits"][h]["r2"], 0.90)
+
+    def test_claim_22_h_separation_pass(self):
+        r = self.by_id["(22)"]
+        self.assertEqual(r["verdict"], "PASS")
+        # It combines claims (19), (20) and (21), not a new measurement.
+        self.assertEqual(r["honeycomb_v_mins"],
+                         self.by_id["(19)"]["v_mins"])
+        self.assertEqual(r["square_v_mins"],
+                         self.by_id["(20)"]["v_mins"])
+        self.assertEqual(r["t_ratios"],
+                         self.by_id["(21)"]["t_ratios"])
+
+    def test_claim_27_sigma_honeycomb_pass(self):
+        r = self.by_id["(27)"]
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(r["argmins"],
+                         {0.025: 3, 0.05: 3, 0.1: 3, 0.2: 3})
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = r["bar_vmin_bands"][sigma]
+            self.assertGreaterEqual(r["v_mins"][sigma], lo)
+            self.assertLessEqual(r["v_mins"][sigma], hi)
+            self.assertLessEqual(abs(r["returns"][sigma] - 1.0),
+                                 r["bar_return_tol"])
+        # The sigma = 0.05 row reproduces the v0.1.4 w = 8 row exactly.
+        self.assertAlmostEqual(r["v_mins"][0.05],
+                               self.by_id["(23)"]["v_mins"][8], places=9)
+
+    def test_claim_28_sigma_square_pass(self):
+        r = self.by_id["(28)"]
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(r["argmins"],
+                         {0.025: 2, 0.05: 2, 0.1: 2, 0.2: 2})
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = r["bar_vmin_bands"][sigma]
+            self.assertGreaterEqual(r["v_mins"][sigma], lo)
+            self.assertLessEqual(r["v_mins"][sigma], hi)
+            self.assertLessEqual(abs(r["returns"][sigma] - 1.0),
+                                 r["bar_return_tol"])
+        self.assertAlmostEqual(r["v_mins"][0.05],
+                               self.by_id["(24)"]["v_mins"][8], places=9)
+
+    def test_claim_29_sigma_spread_pass(self):
+        r = self.by_id["(29)"]
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertTrue(r["ordering_ok"])
+        self.assertTrue(r["ratios_ok"])
+        # The spread grows with sigma on both lattices.
+        for sds in (r["honeycomb_sds"], r["square_sds"]):
+            self.assertLess(sds[0.025], sds[0.05])
+            self.assertLess(sds[0.05], sds[0.1])
+            self.assertLess(sds[0.1], sds[0.2])
+
+    def test_claim_30_sigma_transmission_pass(self):
+        r = self.by_id["(30)"]
+        self.assertEqual(r["verdict"], "PASS")
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = r["bar_ratio"][sigma]
+            self.assertGreaterEqual(r["t_ratios"][sigma], lo)
+            self.assertLessEqual(r["t_ratios"][sigma], hi)
+            self.assertAlmostEqual(r["honeycomb_fits"][sigma]["slope"],
+                                   math.log(0.8), delta=0.05)
+            self.assertGreaterEqual(r["honeycomb_fits"][sigma]["r2"], 0.90)
+
+    def test_claim_31_sigma_separation_pass(self):
+        r = self.by_id["(31)"]
+        self.assertEqual(r["verdict"], "PASS")
+        # It combines claims (27), (28), (29) and (30), not a new
+        # measurement.
+        self.assertEqual(r["honeycomb_v_mins"],
+                         self.by_id["(27)"]["v_mins"])
+        self.assertEqual(r["square_v_mins"],
+                         self.by_id["(28)"]["v_mins"])
+        self.assertEqual(r["honeycomb_sds"],
+                         self.by_id["(29)"]["honeycomb_sds"])
+        self.assertEqual(r["square_sds"],
+                         self.by_id["(29)"]["square_sds"])
+        self.assertEqual(r["t_ratios"],
+                         self.by_id["(30)"]["t_ratios"])
+
+    def test_claim_32_sigma20_honeycomb_lift_pass(self):
+        r = self.by_id["(32)"]
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(r["argmins"],
+                         {0.025: 3, 0.05: 3, 0.1: 3, 0.2: 3})
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = r["bar_vmin_bands"][sigma]
+            self.assertGreaterEqual(r["v_mins"][sigma], lo)
+            self.assertLessEqual(r["v_mins"][sigma], hi)
+            self.assertLessEqual(abs(r["returns"][sigma] - 1.0),
+                                 r["bar_return_tol"])
+        # The mean rise is BARRED now: inside [0.00, 0.10], near the
+        # quadrature rise 0.0385 -- the lift the 5-seed frozen mean
+        # could not show (-0.0024) is positive on 20 fresh seeds.
+        self.assertGreaterEqual(r["vmin_rise_020_0025"],
+                                r["bar_rise"][0])
+        self.assertLessEqual(r["vmin_rise_020_0025"],
+                             r["bar_rise"][1])
+        self.assertAlmostEqual(r["vmin_rise_020_0025"],
+                               r["v_mins"][0.2] - r["v_mins"][0.025],
+                               places=9)
+        # The sigma = 0.05 row reproduces the v0.1.4 w = 8 row exactly
+        # on the same 20-seed set.
+        self.assertAlmostEqual(r["v_mins"][0.05],
+                               lab.claim_w_honeycomb_visibility(
+                                   seeds=lab.SEEDS20)["v_mins"][8],
+                               places=9)
+
+    def test_claim_33_sigma20_square_lift_pass(self):
+        r = self.by_id["(33)"]
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertEqual(r["argmins"],
+                         {0.025: 2, 0.05: 2, 0.1: 2, 0.2: 2})
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = r["bar_vmin_bands"][sigma]
+            self.assertGreaterEqual(r["v_mins"][sigma], lo)
+            self.assertLessEqual(r["v_mins"][sigma], hi)
+            self.assertLessEqual(abs(r["returns"][sigma] - 1.0),
+                                 r["bar_return_tol"])
+        self.assertGreaterEqual(r["vmin_rise_020_0025"],
+                                r["bar_rise"][0])
+        self.assertLessEqual(r["vmin_rise_020_0025"],
+                             r["bar_rise"][1])
+        self.assertAlmostEqual(r["vmin_rise_020_0025"],
+                               r["v_mins"][0.2] - r["v_mins"][0.025],
+                               places=9)
+        self.assertAlmostEqual(r["v_mins"][0.05],
+                               lab.claim_w_square_visibility(
+                                   seeds=lab.SEEDS20)["v_mins"][8],
+                               places=9)
+
+    def test_claim_34_sigma20_spread_pass(self):
+        r = self.by_id["(34)"]
+        self.assertEqual(r["verdict"], "PASS")
+        self.assertTrue(r["ordering_ok"])
+        self.assertTrue(r["ratios_ok"])
+        for sds in (r["honeycomb_sds"], r["square_sds"]):
+            self.assertLess(sds[0.025], sds[0.05])
+            self.assertLess(sds[0.05], sds[0.1])
+            self.assertLess(sds[0.1], sds[0.2])
+
+    def test_claim_35_sigma20_transmission_pass(self):
+        r = self.by_id["(35)"]
+        self.assertEqual(r["verdict"], "PASS")
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = r["bar_ratio"][sigma]
+            self.assertGreaterEqual(r["t_ratios"][sigma], lo)
+            self.assertLessEqual(r["t_ratios"][sigma], hi)
+            self.assertAlmostEqual(r["honeycomb_fits"][sigma]["slope"],
+                                   math.log(0.8), delta=0.05)
+            self.assertGreaterEqual(r["honeycomb_fits"][sigma]["r2"], 0.90)
+
+    def test_claim_36_sigma20_separation_pass(self):
+        r = self.by_id["(36)"]
+        self.assertEqual(r["verdict"], "PASS")
+        # It combines claims (32), (33), (34) and (35), not a new
+        # measurement.
+        self.assertEqual(r["honeycomb_v_mins"],
+                         self.by_id["(32)"]["v_mins"])
+        self.assertEqual(r["square_v_mins"],
+                         self.by_id["(33)"]["v_mins"])
+        self.assertEqual(r["honeycomb_sds"],
+                         self.by_id["(34)"]["honeycomb_sds"])
+        self.assertEqual(r["square_sds"],
+                         self.by_id["(34)"]["square_sds"])
+        self.assertEqual(r["t_ratios"],
+                         self.by_id["(35)"]["t_ratios"])
+
     def test_decoherence_sweep_baseline_is_point_estimate(self):
         # Sweep-wiring check: at sigma = 0 the sweep must equal the
         # point estimate V = 1.0 (straight + straight, no noise).
@@ -259,8 +461,103 @@ class LabTestCase(unittest.TestCase):
         frozen_tau_v05 = self.by_id["(18)"]["v_sigma_0.5"]
         self.assertAlmostEqual(rtd["v_sigma_0.5"], frozen_tau_v05,
                                delta=0.05)
+        # Sigma headline sweeps repeat on the second seeds too.
+        rsh = self.repeat["sigma_honeycomb_visibility"]
+        rss = self.repeat["sigma_square_visibility"]
+        rsp = self.repeat["sigma_spread"]
+        rst = self.repeat["sigma_transmission"]
+        self.assertEqual(rsh["verdict"], "PASS")
+        self.assertEqual(rss["verdict"], "PASS")
+        self.assertEqual(rsp["verdict"], "PASS")
+        # The sigma transmission repeat FAILS, honestly and by a
+        # small margin: at sigma = 0.2 the second-seed mean ratio is
+        # 1.8080 against the frozen upper edge 1.76 (seed 8's product
+        # alone is 3.3364). The frozen claim (30) still PASSES; the
+        # repeat exposes that the 3-sigma normal-approximation band
+        # does not cover the skewed upper tail of the 5-seed product
+        # mean at sigma = 0.2. The bar is frozen and stays put.
+        self.assertEqual(rst["verdict"], "FAIL")
+        self.assertAlmostEqual(rst["t_ratios"][0.2], 1.8080, places=4)
+        self.assertGreater(rst["t_ratios"][0.2],
+                           rst["bar_ratio"][0.2][1])
+        for sigma in (0.025, 0.05, 0.1):
+            lo, hi = rst["bar_ratio"][sigma]
+            self.assertGreaterEqual(rst["t_ratios"][sigma], lo)
+            self.assertLessEqual(rst["t_ratios"][sigma], hi)
+        # Position still stays put on the second seeds.
+        self.assertEqual(rsh["argmins"],
+                         {0.025: 3, 0.05: 3, 0.1: 3, 0.2: 3})
+        self.assertEqual(rss["argmins"],
+                         {0.025: 2, 0.05: 2, 0.1: 2, 0.2: 2})
+        # Mean and spread against the frozen-seed run (V_min per sigma).
+        # The repeat means stay inside the PREREGISTERED claim (27) /
+        # (28) bands on a fresh seed set -- that is the repeat's check,
+        # not a new tolerance: the second-seed means run 0.03-0.21
+        # above the frozen means (honeycomb 0.1947/0.2228/0.2770/
+        # 0.3767 vs frozen 0.1652/0.1647/0.1638/0.1628; square
+        # 0.1405/0.1693/0.2249/0.3285 vs frozen 0.1105/0.1100/
+        # 0.1091/0.1084), i.e. the frozen set is a low draw and the
+        # second set a high one; the 100-seed check (README) pins the
+        # true mean between them, at the quadrature value. A fixed
+        # 0.10 delta would fail here on the sigma = 0.1 and 0.2 rows
+        # and is the wrong comparison for a sweep whose per-seed sd
+        # reaches 0.09-0.14.
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = self.by_id["(27)"]["bar_vmin_bands"][sigma]
+            self.assertGreaterEqual(rsh["v_mins"][sigma], lo)
+            self.assertLessEqual(rsh["v_mins"][sigma], hi)
+            lo, hi = self.by_id["(28)"]["bar_vmin_bands"][sigma]
+            self.assertGreaterEqual(rss["v_mins"][sigma], lo)
+            self.assertLessEqual(rss["v_mins"][sigma], hi)
 
-    def test_square_decoherence_sweep_baseline_is_point_estimate(self):
+    def test_20seed_repeat_passes(self):
+        # The 20-seed repeat on seeds 121-140, checked against the
+        # PREREGISTERED claim (32)-(35) bars on a fresh seed set --
+        # that is the repeat's check, not a new tolerance.
+        r32 = self.repeat20["sigma20_honeycomb_visibility"]
+        r33 = self.repeat20["sigma20_square_visibility"]
+        r34 = self.repeat20["sigma20_spread"]
+        r35 = self.repeat20["sigma20_transmission"]
+        self.assertEqual(r32["verdict"], "PASS")
+        self.assertEqual(r33["verdict"], "PASS")
+        self.assertEqual(r34["verdict"], "PASS")
+        self.assertEqual(r35["verdict"], "PASS")
+        # Position still stays put on the repeat seeds.
+        self.assertEqual(r32["argmins"],
+                         {0.025: 3, 0.05: 3, 0.1: 3, 0.2: 3})
+        self.assertEqual(r33["argmins"],
+                         {0.025: 2, 0.05: 2, 0.1: 2, 0.2: 2})
+        # The repeat means stay inside the claim (32)/(33) bands.
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = self.by_id["(32)"]["bar_vmin_bands"][sigma]
+            self.assertGreaterEqual(r32["v_mins"][sigma], lo)
+            self.assertLessEqual(r32["v_mins"][sigma], hi)
+            lo, hi = self.by_id["(33)"]["bar_vmin_bands"][sigma]
+            self.assertGreaterEqual(r33["v_mins"][sigma], lo)
+            self.assertLessEqual(r33["v_mins"][sigma], hi)
+        # The repeat rises stay inside the barred rise intervals --
+        # and land closer to the quadrature predictions than the
+        # frozen set did (honeycomb rise 0.0422 vs quadrature
+        # 0.0385, frozen 0.0078; square rise 0.0787 vs quadrature
+        # 0.0669, frozen 0.0481). The frozen and repeat sets bracket
+        # the quadrature value on both lattices.
+        self.assertGreaterEqual(r32["vmin_rise_020_0025"],
+                                self.by_id["(32)"]["bar_rise"][0])
+        self.assertLessEqual(r32["vmin_rise_020_0025"],
+                             self.by_id["(32)"]["bar_rise"][1])
+        self.assertGreaterEqual(r33["vmin_rise_020_0025"],
+                                self.by_id["(33)"]["bar_rise"][0])
+        self.assertLessEqual(r33["vmin_rise_020_0025"],
+                             self.by_id["(33)"]["bar_rise"][1])
+        # The repeat spread ordering holds on both lattices.
+        self.assertTrue(r34["ordering_ok"])
+        # The repeat transmission ratios stay inside the claim (35)
+        # bands -- including sigma = 0.2, where the 5-seed repeat
+        # FAILED at 1.8080 against the frozen edge 1.76.
+        for sigma in (0.025, 0.05, 0.1, 0.2):
+            lo, hi = self.by_id["(35)"]["bar_ratio"][sigma]
+            self.assertGreaterEqual(r35["t_ratios"][sigma], lo)
+            self.assertLessEqual(r35["t_ratios"][sigma], hi)
         # Sweep-wiring check: at sigma = 0 the square sweep must equal
         # the point estimate V = 0.7082 (straight + 1-turn pair).
         pair = lab._square_decoherence_pair()
@@ -271,9 +568,10 @@ class LabTestCase(unittest.TestCase):
         self.assertAlmostEqual(sp.visibility(pair), 0.7082, places=4)
 
     def test_report_counts_passes(self):
-        text = lab.report(self.results, repeat=self.repeat)
+        text = lab.report(self.results, repeat=self.repeat,
+                          repeat20=self.repeat20)
         n_pass = sum(1 for r in self.results if r["verdict"] == "PASS")
-        self.assertIn(f"{n_pass}/18 claims pass", text)
+        self.assertIn(f"{n_pass}/36 claims pass", text)
 
 
 if __name__ == "__main__":

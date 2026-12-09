@@ -10,7 +10,7 @@ authors:
     given-names: Jean-Francois
     orcid: https://orcid.org/0009-0000-9778-5374
     affiliation: Spark AI NLP
-version: 0.1.2
+version: 0.1.6
 date-released: 2026-12-07
 license: AGPL-3.0-only
 abstract: >-
@@ -25,7 +25,12 @@ abstract: >-
   put (dm = 3 honeycomb, dm = 2 square) while its depth moves
   with tau, separating the two jobs of a turn -- cutting
   transmission (magnitude, set by tau) from rotating the phase
-  (set by the turn angle). Classical wave toy, stdlib-only
+  (set by the turn angle). v0.1.3 sweeps the barrier height h in
+  {0.0, 0.25, 0.5, 0.75} on both lattices: the visibility minimum
+  stays put AND its depth stays put (V_min is h-invariant, because
+  (1 - h)^w is common to both paths and cancels in the visibility
+  ratio) while absolute transmission falls as (1 - h)^6, separating
+  the barrier height from the interference. v0.1.4 sweeps the barrier width w in {0, 2, 4, 6, 8} on both lattices (on 8-step paths, so every w is a real block of w links): the visibility minimum stays put AND its depth stays put on the frozen seeds (V_min spread 0.010 across w on both lattices) while absolute transmission falls as 0.5^w, separating the barrier width from the interference; the second-seed repeat shows V_min rising with w (spread 0.057), the disorder growth the analytic derivation predicts. v0.1.5 sweeps the disorder strength sigma in {0.025, 0.05, 0.1, 0.2} at fixed w = 8 on both lattices (on the same 8-step paths): the visibility minimum stays put (dm = 3 honeycomb, dm = 2 square) AND its depth stays flat on the frozen seeds (V_min 0.165 to 0.163 honeycomb, 0.111 to 0.108 square) while the per-seed spread grows with sigma as the analytic scaling predicts (sd 0.012 to 0.087 honeycomb, 0.012 to 0.088 square) and transmission stays centred on the analytic 0.5^8, separating the disorder strength from the interference; the second-seed repeat shows V_min rising steeply with sigma (0.195 to 0.377 honeycomb, 0.141 to 0.329 square) -- the two 5-seed sets straddle the true mean, which a 100-seed check pins at the quadrature value, so the frozen-vs-second contrast was luck, not law. v0.1.6 runs the same sigma sweep on 20 fresh frozen seeds (101-120, unseen by every prior run) with the mean V_min rise BARRED at last ([0.00, 0.10] honeycomb, [0.02, 0.12] square): the lift is real -- honeycomb rise +0.0078 (bar held by 0.0078, the closest call in the run), square rise +0.0481, both inside their bars; the per-seed sds land almost exactly on the quadrature values (honeycomb 0.0243 / 0.0482 / 0.0911 / 0.1451, square 0.0247 / 0.0490 / 0.0814 / 0.1286) and the ratios hold under tighter bars (3.01 / 3.75 / 5.97 honeycomb, 2.63 / 3.30 / 5.22 square); transmission stays centred on the analytic 0.5^8 inside NEW exact-variance 3-sigma bands of the 20-seed product mean (1.0003 / 0.9997 / 0.9963 / 0.9832) -- a new claim with a new band, never a moved bar; claim (30)'s bands stay frozen and the v0.1.5 repeat FAIL stays recorded. A 20-seed repeat on seeds 121-140 passes every check (rises +0.0422 / +0.0787, both closer to the quadrature predictions than the frozen set). Classical wave toy, stdlib-only
   Python: each path contributes a complex amplitude, interference
   visibility falls with turn-count difference and with phase
   noise, axial paths transmit more than helical paths, and

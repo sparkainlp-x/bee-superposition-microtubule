@@ -78,7 +78,8 @@ PHASE_PER_TURN = hc.PHASE_PER_TURN  # geometric phase per honeycomb turn (design
 def transmission(path: list[tuple[int, int]], height: float,
                  width: int, rng: random.Random | None = None,
                  extra_turns: int = 0, lattice=None,
-                 tau: float = TAU_TURN) -> float:
+                 tau: float = TAU_TURN,
+                 disorder_sigma: float = DISORDER_SIGMA) -> float:
     """Tunneling probability of a path through a barrier of `width` links
     at height `height`. See module docstring for the rule. `rng` is a
     stdlib random.Random (None = no disorder, eps = 0). `extra_turns`
@@ -89,7 +90,11 @@ def transmission(path: list[tuple[int, int]], height: float,
     every lattice -- only the turn count differs. `tau` is the
     transmission factor per turn (v0.1.2: a parameter, defaulting to
     TAU_TURN = 0.8, so every earlier call reproduces its old result
-    exactly). tau must be in (0, 1]."""
+    exactly). tau must be in (0, 1]. `disorder_sigma` is the
+    per-link disorder strength (v0.1.5: a parameter, defaulting to
+    DISORDER_SIGMA = 0.05, so every earlier call reproduces its old
+    result exactly); eps ~ N(0, disorder_sigma) per barrier link.
+    disorder_sigma must be >= 0."""
     if lattice is None:
         lattice = hc
     if not 0.0 <= height <= 1.0:
@@ -98,11 +103,13 @@ def transmission(path: list[tuple[int, int]], height: float,
         raise ValueError("extra_turns must be >= 0")
     if not 0.0 < tau <= 1.0:
         raise ValueError("tau must be in (0, 1]")
+    if disorder_sigma < 0:
+        raise ValueError("disorder_sigma must be >= 0")
     links = lattice.barrier_links(path, width)
     m = lattice.turn_count(path) + extra_turns
     t = float(tau) ** m
     for _ in links:
-        eps = float(rng.gauss(0.0, DISORDER_SIGMA)) if rng is not None else 0.0
+        eps = float(rng.gauss(0.0, disorder_sigma)) if rng is not None else 0.0
         t *= (1.0 - height) * (1.0 + eps)
     return float(min(max(t, 0.0), 1.0))
 
@@ -119,11 +126,16 @@ def geometric_phase(path: list[tuple[int, int]], extra_turns: int = 0,
 def amplitude(path: list[tuple[int, int]], height: float, width: int,
               rng: random.Random | None = None,
               extra_turns: int = 0, lattice=None,
-              tau: float = TAU_TURN) -> complex:
+              tau: float = TAU_TURN,
+              disorder_sigma: float = DISORDER_SIGMA) -> complex:
     """Complex amplitude of a path: sqrt(T) * exp(i * phi). `tau` is
-    the transmission factor per turn (v0.1.2 parameter, default 0.8)."""
+    the transmission factor per turn (v0.1.2 parameter, default 0.8).
+    `disorder_sigma` is the per-link disorder strength (v0.1.5
+    parameter, default 0.05, so every earlier call reproduces its
+    old result exactly)."""
     t = transmission(path, height, width, rng=rng, extra_turns=extra_turns,
-                     lattice=lattice, tau=tau)
+                     lattice=lattice, tau=tau,
+                     disorder_sigma=disorder_sigma)
     phi = geometric_phase(path, extra_turns=extra_turns, lattice=lattice)
     return math.sqrt(t) * cmath.exp(1j * phi)
 
@@ -145,7 +157,8 @@ def visibility(amplitudes: list[complex]) -> float:
 def superpose(paths: list[list[tuple[int, int]]], height: float,
               width: int, rng: random.Random | None = None,
               extra_turns: list[int] | None = None,
-              lattice=None, tau: float = TAU_TURN) -> dict:
+              lattice=None, tau: float = TAU_TURN,
+              disorder_sigma: float = DISORDER_SIGMA) -> dict:
     """Superpose a list of paths: their complex amplitudes, the total
     amplitude, the total transmitted intensity |sum(A)|^2, and V.
 
@@ -154,13 +167,17 @@ def superpose(paths: list[list[tuple[int, int]]], height: float,
     `lattice` is the lattice module the paths live on (honeycomb by
     default; square for the v0.1.1 geometry test). `tau` is the
     transmission factor per turn (v0.1.2 parameter, default 0.8).
+    `disorder_sigma` is the per-link disorder strength (v0.1.5
+    parameter, default 0.05, so every earlier call reproduces its
+    old result exactly).
     """
     if extra_turns is None:
         extra_turns = [0] * len(paths)
     if len(extra_turns) != len(paths):
         raise ValueError("extra_turns must match the number of paths")
     amps = [amplitude(p, height, width, rng=rng, extra_turns=e,
-                      lattice=lattice, tau=tau)
+                      lattice=lattice, tau=tau,
+                      disorder_sigma=disorder_sigma)
             for p, e in zip(paths, extra_turns)]
     total = sum(amps)
     return {"amplitudes": amps, "total": total,
